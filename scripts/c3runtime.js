@@ -1296,6 +1296,36 @@ const C3=self.C3,GESTURE_HOLD_THRESHOLD=15,GESTURE_HOLD_TIMEOUT=500,GESTURE_TAP_
 {const a=self.C3;a.Plugins.LocalStorage=class extends a.SDKPluginBase{constructor(e){super(e)}Release(){super.Release()}}}{const d=self.C3;d.Plugins.LocalStorage.Type=class extends d.SDKTypeBase{constructor(e){super(e)}Release(){super.Release()}OnCreate(){}}}{const g=self.C3,h="localstorage";g.Plugins.LocalStorage.Instance=class extends g.SDKInstanceBase{constructor(e,t){super(e,h),this._currentKey="",this._lastValue="",this._keyNamesList=[],this._errorMessage="",this._isPersistent=!1,this._pendingGets=0,this._pendingSets=0,this._isInMemoryOnly=!1,t&&(this._isInMemoryOnly=t[0]);const s=this._runtime._GetProjectStorage();this._storage=null,this._isInMemoryOnly?this._storage=s.createInstance({forceInMemoryFallback:!0}):this._storage=s,this._debugCache=new Map,this._isLoadingDebugCache=!1,this._runtime.AddLoadPromise(this._Init())}async _Init(){const e=await Promise.race([this.PostToDOMAsync("init"),g.Wait(3e3)]);e&&(this._isPersistent=e["isPersistent"])}Release(){super.Release()}async _TriggerStorageError(e){this._errorMessage=this._GetErrorString(e),await this.TriggerAsync(g.Plugins.LocalStorage.Cnds.OnError)}_GetErrorString(e){return e?"string"==typeof e?e:"string"==typeof e.message?e.message:"string"==typeof e.name?e.name:"string"==typeof e.data?e.data:"unknown error":"unknown error"}GetDebuggerProperties(){return this._isLoadingDebugCache||this._DebugCacheStorage(),[{title:"plugins.localstorage.name",properties:[...this._debugCache.entries()].map(t=>({name:"$"+t[0],value:t[1],onedit:e=>this._storage.setItem(t[0],e)}))}]}async _DebugCacheStorage(){this._isLoadingDebugCache=!0;try{const s=await this._storage.keys(),r=(s.sort((e,t)=>{const s=e.toLowerCase(),r=t.toLowerCase();return s<r?-1:r<s?1:0}),await Promise.all(s.map(e=>this._storage.getItem(e))));this._debugCache.clear();for(let e=0,t=s.length;e<t;++e)this._debugCache.set(s[e],r[e])}catch(e){console.warn("[C3 debugger] Error displaying local storage: ",e)}finally{this._isLoadingDebugCache=!1}}}}{const B=self.C3;B.Plugins.LocalStorage.Cnds={OnItemSet(e){return this._currentKey===e},OnAnyItemSet(){return!0},OnItemGet(e){return this._currentKey===e},OnAnyItemGet(){return!0},OnItemRemoved(e){return this._currentKey===e},OnAnyItemRemoved(){return!0},OnCleared(){return!0},OnAllKeyNamesLoaded(){return!0},OnError(){return!0},OnItemExists(e){return this._currentKey===e},OnItemMissing(e){return this._currentKey===e},CompareKey(e,t){return B.compare(this._currentKey,e,t)},CompareValue(e,t){return B.compare(this._lastValue,e,t)},IsProcessingSets(){return 0<this._pendingSets},IsProcessingGets(){return 0<this._pendingGets},OnAllSetsComplete(){return!0},OnAllGetsComplete(){return!0},IsPersistent(){return this._isPersistent}}}{const L=self.C3;function IsExpressionType(e){return"string"==typeof e||"number"==typeof e}L.Plugins.LocalStorage.Acts={async SetItem(e,t){this._pendingSets++;try{const s=await this._storage.setItem(e,t);await this.ScheduleTriggers(async()=>{this._currentKey=e,this._lastValue=s,await this.TriggerAsync(L.Plugins.LocalStorage.Cnds.OnAnyItemSet),await this.TriggerAsync(L.Plugins.LocalStorage.Cnds.OnItemSet)})}catch(e){await this._TriggerStorageError(e)}finally{this._pendingSets--,0===this._pendingSets&&await this.TriggerAsync(L.Plugins.LocalStorage.Cnds.OnAllSetsComplete)}},async SetBinaryItem(e,t){if(t){const s=t.GetFirstPicked(this._inst);if(s){const r=s.GetSdkInstance();if(r){const i=r.GetArrayBufferReadOnly();this._pendingSets++;try{await this._storage.setItem(e,i),await this.ScheduleTriggers(async()=>{this._currentKey=e,this._lastValue="",await this.TriggerAsync(L.Plugins.LocalStorage.Cnds.OnAnyItemSet),await this.TriggerAsync(L.Plugins.LocalStorage.Cnds.OnItemSet)})}catch(e){await this._TriggerStorageError(e)}finally{this._pendingSets--,0===this._pendingSets&&await this.TriggerAsync(L.Plugins.LocalStorage.Cnds.OnAllSetsComplete)}}}}},async GetItem(e){this._pendingGets++;try{const t=await this._storage.getItem(e);await this.ScheduleTriggers(async()=>{this._currentKey=e,this._lastValue=IsExpressionType(t)?t:"",await this.TriggerAsync(L.Plugins.LocalStorage.Cnds.OnAnyItemGet),await this.TriggerAsync(L.Plugins.LocalStorage.Cnds.OnItemGet)})}catch(e){await this._TriggerStorageError(e)}finally{this._pendingGets--,0===this._pendingGets&&await this.TriggerAsync(L.Plugins.LocalStorage.Cnds.OnAllGetsComplete)}},async GetBinaryItem(t,e){if(e){const s=e.GetFirstPicked(this._inst);if(s){const r=s.GetSdkInstance();this._pendingGets++;try{let e=await this._storage.getItem(t);e=e instanceof ArrayBuffer?e:new ArrayBuffer(0),await this.ScheduleTriggers(async()=>{this._lastValue="",this._currentKey=t,r.SetArrayBufferTransfer(e),await this.TriggerAsync(L.Plugins.LocalStorage.Cnds.OnAnyItemGet),await this.TriggerAsync(L.Plugins.LocalStorage.Cnds.OnItemGet)})}catch(e){await this._TriggerStorageError(e)}finally{this._pendingGets--,0===this._pendingGets&&await this.TriggerAsync(L.Plugins.LocalStorage.Cnds.OnAllGetsComplete)}}}},async CheckItemExists(e){try{const t=await this._storage.getItem(e);await this.ScheduleTriggers(async()=>{this._currentKey=e,null==t?(this._lastValue="",await this.TriggerAsync(L.Plugins.LocalStorage.Cnds.OnItemMissing)):(this._lastValue=IsExpressionType(t)?t:"",await this.TriggerAsync(L.Plugins.LocalStorage.Cnds.OnItemExists))})}catch(e){await this._TriggerStorageError(e)}},async RemoveItem(e){try{await this._storage.removeItem(e),await this.ScheduleTriggers(async()=>{this._currentKey=e,this._lastValue="",await this.TriggerAsync(L.Plugins.LocalStorage.Cnds.OnAnyItemRemoved),await this.TriggerAsync(L.Plugins.LocalStorage.Cnds.OnItemRemoved)})}catch(e){await this._TriggerStorageError(e)}},async ClearStorage(){try{await this._storage.clear(),await this.ScheduleTriggers(async()=>{this._currentKey="",this._lastValue="",L.clearArray(this._keyNamesList),await this.TriggerAsync(L.Plugins.LocalStorage.Cnds.OnCleared)})}catch(e){await this._TriggerStorageError(e)}},async GetAllKeyNames(){try{const e=await this._storage.keys();await this.ScheduleTriggers(async()=>{this._keyNamesList=e,await this.TriggerAsync(L.Plugins.LocalStorage.Cnds.OnAllKeyNamesLoaded)})}catch(e){await this._TriggerStorageError(e)}},async RequestPersistent(){const e=await this.PostToDOMAsync("request-persistent");e["isOk"]&&(this._isPersistent=e["isPersistent"])},LoadMemoryFromJSON(t){if(this._isInMemoryOnly){let e;try{e=JSON.parse(t)}catch(e){return void console.error("[Local Storage] Failed to parse memory storage JSON: ",e)}e&&e["is-c3-storage"]&&Array.isArray(e["items"])||console.error("[Local Storage] Failed to load memory storage JSON: invalid data"),this._storage.SetMemoryStorage(new Map(e["items"]))}}}}{const qa=self.C3;qa.Plugins.LocalStorage.Exps={ItemValue(){return this._lastValue},Key(){return this._currentKey},KeyCount(){return this._keyNamesList.length},KeyAt(e){return(e=Math.floor(e))<0||e>=this._keyNamesList.length?"":this._keyNamesList[e]},ErrorMessage(){return this._errorMessage},MemoryStorageAsJSON(){return this._isInMemoryOnly?JSON.stringify({"is-c3-storage":!0,"items":[...this._storage.GetMemoryStorage()]}):""}}}
 }
 
+// scripts/plugins/PlatformInfo/c3runtime/runtime.js
+{
+{const a=self.C3;a.Plugins.PlatformInfo=class extends a.SDKPluginBase{constructor(e){super(e)}Release(){super.Release()}}}{const d=self.C3;d.Plugins.PlatformInfo.Type=class extends d.SDKTypeBase{constructor(e){super(e)}Release(){super.Release()}OnCreate(){}}}{const g=self.C3,h="platform-info";g.Plugins.PlatformInfo.Instance=class extends g.SDKInstanceBase{constructor(e,t){super(e,h),this._screenWidth=0,this._screenHeight=0,this._windowOuterWidth=0,this._windowOuterHeight=0,this._safeAreaInset=[0,0,0,0],this._supportsWakeLock=!1,this._isWakeLockActive=!1,this.AddDOMMessageHandlers([["window-resize",e=>this._OnWindowResize(e)],["wake-lock-acquired",e=>this._OnWakeLockAcquired(e)],["wake-lock-error",e=>this._OnWakeLockError(e)],["wake-lock-released",e=>this._OnWakeLockReleased(e)]]),navigator.connection&&navigator.connection.addEventListener("change",()=>this._OnNetworkChange()),this._runtime.AddLoadPromise(this.PostToDOMAsync("get-initial-state").then(e=>{this._screenWidth=e["screenWidth"],this._screenHeight=e["screenHeight"],this._windowOuterWidth=e["windowOuterWidth"],this._windowOuterHeight=e["windowOuterHeight"],this._safeAreaInset=e["safeAreaInset"],this._supportsWakeLock=e["supportsWakeLock"]}))}Release(){super.Release()}_OnWindowResize(e){this._windowOuterWidth=e["windowOuterWidth"],this._windowOuterHeight=e["windowOuterHeight"],this._safeAreaInset=e["safeAreaInset"]}async _OnNetworkChange(){await this.TriggerAsync(g.Plugins.PlatformInfo.Cnds.OnNetworkChange)}async _OnWakeLockAcquired(){this._isWakeLockActive=!0,await this.TriggerAsync(g.Plugins.PlatformInfo.Cnds.OnWakeLockAcquired)}async _OnWakeLockError(){this._isWakeLockActive=!1,await this.TriggerAsync(g.Plugins.PlatformInfo.Cnds.OnWakeLockError)}async _OnWakeLockReleased(){this._isWakeLockActive=!1,await this.TriggerAsync(g.Plugins.PlatformInfo.Cnds.OnWakeLockReleased)}}}{const r=self.C3;r.Plugins.PlatformInfo.Cnds={IsOnMobile(){return r.Platform.IsMobile},IsOnWindows(){return"Windows"===r.Platform.OS},IsOnMacOS(){return"macOS"===r.Platform.OS},IsOnLinux(){return"Linux"===r.Platform.OS},IsOnChromeOS(){return"Chrome OS"===r.Platform.OS},IsOnAndroid(){return"Android"===r.Platform.OS},IsOniOS(){return"iOS"===r.Platform.OS},IsWebExport(){const e=this._runtime.GetExportType();return"html5"===e||"scirra-arcade"===e||"preview"===e||"instant-games"===e},IsCordovaExport(){return this._runtime.IsCordova()},IsNWjsExport(){return this._runtime.IsNWjs()},IsWindowsUWPExport(){return"windows-uwp"===this._runtime.GetExportType()},IsWindowsWebView2Export(){return this._runtime.IsWindowsWebView2()},IsMacOSWKWebView2Export(){return"macos-wkwebview"===this._runtime.GetExportType()},IsLinuxCEFExport(){return"linux-cef"===this._runtime.GetExportType()},OnNetworkChange(){return!0},OnWakeLockAcquired(){return!0},OnWakeLockError(){return!0},OnWakeLockReleased(){return!0},IsWakeLockActive(){return this._isWakeLockActive},IsWakeLockSupported(){return this._supportsWakeLock}}}{const t=self.C3;t.Plugins.PlatformInfo.Acts={RequestWakeLock(){this._supportsWakeLock&&this._PostToDOMMaybeSync("request-wake-lock")},ReleaseWakeLock(){this._supportsWakeLock&&(this._isWakeLockActive=!1,this.PostToDOM("release-wake-lock"))}}}{const u=self.C3;u.Plugins.PlatformInfo.Exps={Renderer(){return this._runtime.GetCanvasManager().GetRendererString()},RendererDetail(){return this._runtime.GetCanvasManager().GetRendererDetailString()},DevicePixelRatio(){return this._runtime.GetDevicePixelRatio()},ScreenWidth(){return this._screenWidth},ScreenHeight(){return this._screenHeight},WindowInnerWidth(){return this._runtime.GetCanvasManager().GetLastWidth()},WindowInnerHeight(){return this._runtime.GetCanvasManager().GetLastHeight()},WindowOuterWidth(){return this._windowOuterWidth},WindowOuterHeight(){return this._windowOuterHeight},CanvasCssWidth(){return this._runtime.GetCanvasManager().GetCssWidth()},CanvasCssHeight(){return this._runtime.GetCanvasManager().GetCssHeight()},CanvasDeviceWidth(){return this._runtime.GetCanvasManager().GetDeviceWidth()},CanvasDeviceHeight(){return this._runtime.GetCanvasManager().GetDeviceHeight()},Downlink(){return navigator.connection&&navigator.connection["downlink"]||0},DownlinkMax(){return navigator.connection&&navigator.connection["downlinkMax"]||0},ConnectionType(){return navigator.connection&&navigator.connection["type"]||"unknown"},ConnectionEffectiveType(){return navigator.connection&&navigator.connection["effectiveType"]||"unknown"},ConnectionRTT(){return navigator.connection&&navigator.connection["rtt"]||0},HardwareConcurrency(){return navigator.hardwareConcurrency||0},DeviceMemory(){return navigator.deviceMemory||0},SafeAreaInsetTop(){return this._safeAreaInset[0]},SafeAreaInsetRight(){return this._safeAreaInset[1]},SafeAreaInsetBottom(){return this._safeAreaInset[2]},SafeAreaInsetLeft(){return this._safeAreaInset[3]},FramesPerSecond(){return this._runtime.GetFramesPerSecond()},TicksPerSecond(){return this._runtime.GetTicksPerSecond()}}}
+}
+
+// scripts/plugins/Flowchart/c3runtime/runtime.js
+{
+{const a=self.C3;a.Plugins.Flowchart=class extends a.SDKPluginBase{constructor(t){super(t)}Release(){super.Release()}}}{const d=self.C3;d.Plugins.Flowchart.Type=class extends d.SDKTypeBase{constructor(t){super(t)}Release(){super.Release()}OnCreate(){}}}{const g=self.C3;g.Plugins.Flowchart.Instance=class extends g.SDKInstanceBase{constructor(t,e){super(t),this._forIndexes=[],this._forDepth=-1,this._flowchartStateManager=g.New(g.FlowchartStateManager,this._runtime)}Release(){this._flowchartStateManager.Release(),this._flowchartStateManager=null,g.clearArray(this._forIndexes),this._forIndexes=null,this._forDepth=-1,super.Release()}GetFlowchartStateManager(){return this._flowchartStateManager}SaveToJson(){return this._flowchartStateManager._SaveToJson()}LoadFromJson(t){t&&this._flowchartStateManager._LoadFromJson(t)}_GetForIndex(){return 0<=this._forDepth&&this._forDepth<this._forIndexes.length?this._forIndexes[this._forDepth]:0}}}{const l=self.C3;l.Plugins.Flowchart.Cnds={CompareOutputCount(t,e){const r=this.GetFlowchartStateManager(),a=r.GetCurrentFlowchartState();return!!a&&l.compare(a.GetCurrentNodeOutputCount(),t,e)},CompareOutputName(t,e,r){const a=this.GetFlowchartStateManager(),n=a.GetCurrentFlowchartState();return!!n&&l.compare(n.GetCurrentNodeOutputNameAt(t),e,r)},CompareOutputValue(t,e,r){const a=this.GetFlowchartStateManager(),n=a.GetCurrentFlowchartState();return!!n&&l.compare(n.GetCurrentNodeOutputValueAt(t),e,r)},CompareNodeTag(t,e){const r=this.GetFlowchartStateManager(),a=r.GetCurrentFlowchartState();return!!a&&a.CurrentNodeCompareTags(e,t)},CompareNodeTagCount(t,e){return l.compare(l.Plugins.Flowchart.Exps.NodeTagCount.call(this),t,e)},CompareFlowchartTag(t,e){const r=this.GetFlowchartStateManager(),a=r.GetCurrentFlowchartState();return!!a&&l.compare(a.GetTag(),t,e)},HasOutput(t){const e=this.GetFlowchartStateManager(),r=e.GetCurrentFlowchartState();return!!r&&r.HasOutput(t)},HasFlowchart(t){const e=this.GetFlowchartStateManager();return!!e.GetFlowchartState(t)},OnBeforeFlowchartChange(){return!0},OnFlowchartChange(){return!0},OnBeforeAnyNodeChange(){const t=this.GetFlowchartStateManager(),e=t.GetCurrentFlowchartState();return!!e},OnAnyNodeChange(){const t=this.GetFlowchartStateManager(),e=t.GetCurrentFlowchartState();return!!e},OnBeforeAnyNodeChangeInFlowchart(t){const e=this.GetFlowchartStateManager(),r=e.GetCurrentFlowchartState();return!!r&&r.GetTag()===t},OnAnyNodeChangeInFlowchart(t){const e=this.GetFlowchartStateManager(),r=e.GetCurrentFlowchartState();return!!r&&r.GetTag()===t},OnBeforeTaggedNodeChange(t){const e=this.GetFlowchartStateManager(),r=e.GetCurrentFlowchartState();return!!r&&r.CurrentNodeHasTags(t)},OnTaggedNodeChange(t){const e=this.GetFlowchartStateManager(),r=e.GetCurrentFlowchartState();return!!r&&r.CurrentNodeHasTags(t)},OnBeforeTaggedNodeChangeInFlowchart(t,e){const r=this.GetFlowchartStateManager(),a=r.GetCurrentFlowchartState();return!!a&&a.GetTag()===t&&a.CurrentNodeHasTags(e)},OnTaggedNodeChangeInFlowchart(t,e){const r=this.GetFlowchartStateManager(),a=r.GetCurrentFlowchartState();return!!a&&a.GetTag()===t&&a.CurrentNodeHasTags(e)},IsAtStartNode(){const t=this.GetFlowchartStateManager(),e=t.GetCurrentFlowchartState();if(!e)return!1;const r=e.GetCurrentNode();return!!r&&r.GetIsStart()},IsAtStartNodeInFlowchart(t){const e=this.GetFlowchartStateManager(),r=e.GetCurrentFlowchartState();if(!r)return!1;const a=r.GetCurrentNode();return!!a&&r.GetTag()===t&&a.GetIsStart()},OutputNameMatchRegex(t,e,r){const a=this.GetFlowchartStateManager(),n=a.GetCurrentFlowchartState();return!!n&&this._runtime.GetSystemPlugin().GetRegexMatches(n.GetCurrentNodeOutputNameAt(t),e,r)},OutputValueMatchRegex(t,e,r){const a=this.GetFlowchartStateManager(),n=a.GetCurrentFlowchartState();return!!n&&this._runtime.GetSystemPlugin().GetRegexMatches(n.GetCurrentNodeOutputValueAt(t),e,r)},ForEachOutput(){const t=this.GetFlowchartStateManager(),e=t.GetCurrentFlowchartState();if(e){const r=this._runtime,a=r.GetEventSheetManager(),n=r.GetCurrentEvent(),o=n.GetSolModifiers(),h=r.GetEventStack(),u=h.GetCurrentStackFrame(),s=h.Push(n),l=a.GetLoopStack(),c=l.Push(),w=++this._forDepth,F=this._forIndexes,g=(w===this._forIndexes.length?F.push(0):F[w]=0,r.SetDebuggingEnabled(!1),e.GetCurrentNodeOutputCount());for(let t=0;t<g;++t){F[w]=t,a.PushCopySol(o),c.SetIndex(t);const G=this.GetObjectClass().GetCurrentSol();G.PickOne(this.GetInstance()),n.Retrigger(u,s),a.PopSol(o)}r.SetDebuggingEnabled(!0),this._forDepth--,h.Pop(),l.Pop()}return!1}}}{const Sa=self.C3;Sa.Plugins.Flowchart.Acts={StartFlowchart(t,e,r,a){const n=this.GetFlowchartStateManager();n.AddFlowchartState(t,e,r,this,a)},StartFlowchartByName(t,e,r,a){const n=this.GetFlowchartStateManager();n.AddFlowchartState(t,e,r,this,a)},SetFlowchart(t){const e=this.GetFlowchartStateManager(),r=e.GetFlowchartState(t);if(!r)return null;e.SetCurrentFlowchartState(r,!0)},EndFlowchart(){const t=this.GetFlowchartStateManager(),e=t.GetCurrentFlowchartState();if(!e)return null;t.RemoveFlowchartState(e)},EndFlowchartByTag(t){const e=this.GetFlowchartStateManager(),r=e.GetFlowchartState(t);if(!r)return null;e.RemoveFlowchartState(r)},ResetFlowchart(){const t=this.GetFlowchartStateManager(),e=t.GetCurrentFlowchartState();if(!e)return null;t.ResetFlowchartState(e)},ResetFlowchartByTag(t){const e=this.GetFlowchartStateManager(),r=e.GetFlowchartState(t);if(!r)return null;e.ResetFlowchartState(r)},GotoNextFlowchartNode(t){const e=this.GetFlowchartStateManager(),r=e.GetCurrentFlowchartState();if(!r)return null;r.GotoNextFlowchartNode(t)},GotoAnyFlowchartNode(t){const e=this.GetFlowchartStateManager(),r=e.GetCurrentFlowchartState();if(!r)return null;r.GotoAnyFlowchartNode(t)},GotoPreviousFlowchartNode(){const t=this.GetFlowchartStateManager(),e=t.GetCurrentFlowchartState();if(!e)return null;e.GotoPreviousFlowchartNode()},GotoParentFlowchartNode(t){const e=this.GetFlowchartStateManager(),r=e.GetCurrentFlowchartState();if(!r)return null;r.GotoParentFlowchartNode(t||0)}}}{const z0=self.C3;z0.Plugins.Flowchart.Exps={FlowchartTag(){const t=this.GetFlowchartStateManager(),e=t.GetCurrentFlowchartState();return e?e.GetTag():""},NodeTag(t){const e=this.GetFlowchartStateManager(),r=e.GetCurrentFlowchartState(t);return r?r.GetCurrentNodeTag():""},NodeTagAt(t){const e=this.GetFlowchartStateManager(),r=e.GetCurrentFlowchartState();return r?r.GetCurrentNodeTags()[t]??"":""},NodeTagCount(t){const e=this.GetFlowchartStateManager(),r=e.GetCurrentFlowchartState(t);return r?r.GetCurrentNodeTags().length:""},OutputCount(t){const e=this.GetFlowchartStateManager(),r=e.GetCurrentFlowchartState();return r?r.GetCurrentNodeOutputCount():0},OutputNameAt(t,e){const r=this.GetFlowchartStateManager(),a=r.GetCurrentFlowchartState(e);return a?a.GetCurrentNodeOutputNameAt(t):""},OutputValue(t,e){const r=this.GetFlowchartStateManager(),a=r.GetCurrentFlowchartState(e);return a?a.GetCurrentNodeOutputValueAt(t):""},ParentCount(t){const e=this.GetFlowchartStateManager(),r=e.GetCurrentFlowchartState(t);return r?r.GetCurrentNodeParentCount():0},ParentIndex(t,e){const r=this.GetFlowchartStateManager(),a=r.GetCurrentFlowchartState(e);return a?a.GetCurrentNodeParentIndex(t):-1},ParentTag(t,e){const r=this.GetFlowchartStateManager(),a=r.GetCurrentFlowchartState(e);return a?a.GetCurrentNodeParentTag(t):""},ParentTagAt(t,e,r){const a=this.GetFlowchartStateManager(),n=a.GetCurrentFlowchartState(r);return n?n.GetCurrentNodeParentTags(t)[e]??"":""},NodeTagInFlowchart(t){return z0.Plugins.Flowchart.Exps.NodeTag.call(this,t)},NodeTagAtInFlowchart(t,e){const r=this.GetFlowchartStateManager(),a=r.GetCurrentFlowchartState(t);return a?a.GetCurrentNodeTags()[e]??"":""},NodeTagCountInFlowchart(t){return z0.Plugins.Flowchart.Exps.NodeTagCount.call(this,t)},OutputCountInFlowchart(t){return z0.Plugins.Flowchart.Exps.OutputCount.call(this,t)},OutputNameAtInFlowchart(t,e){return z0.Plugins.Flowchart.Exps.OutputNameAt.call(this,t,e)},OutputValueInFlowchart(t,e){return z0.Plugins.Flowchart.Exps.OutputValue.call(this,t,e)},ParentCountInFlowchart(t){return z0.Plugins.Flowchart.Exps.ParentCount.call(this,t)},ParentIndexInFlowchart(t,e){return z0.Plugins.Flowchart.Exps.ParentIndex.call(this,t,e)},ParentTagInFlowchart(t,e){return z0.Plugins.Flowchart.Exps.ParentTag.call(this,t,e)},ParentTagAtInFlowchart(t,e,r){return z0.Plugins.Flowchart.Exps.ParentTagAt.call(this,t,e,r)},CurOutputName(){const t=this.GetFlowchartStateManager(),e=t.GetCurrentFlowchartState();return e?e.GetCurrentNodeOutputNameAt(this._GetForIndex()):""},CurOutputValue(){const t=this.GetFlowchartStateManager(),e=t.GetCurrentFlowchartState();return e?e.GetCurrentNodeOutputValueAt(this._GetForIndex()):""}}}
+}
+
+// scripts/plugins/Timeline/c3runtime/runtime.js
+{
+{const a=self.C3;a.Plugins.Timeline=class extends a.SDKPluginBase{constructor(e){super(e)}Release(){super.Release()}}}{const d=self.C3,e=self.C3X;d.Plugins.Timeline.Type=class extends d.SDKTypeBase{constructor(e){super(e)}Release(){super.Release()}OnCreate(){}GetScriptInterfaceClass(){return self.ITimelineControllerObjectType}};let l=null,i=null;function GetTCInst(){return l.GetSingleGlobalInstance().GetSdkInstance()}function GetTimelineParameter(e){if("string"==typeof e){const t=i.GetTimelineByName(e);if(t)return t;throw new Error(`invalid timeline name '${e}'`)}if(e instanceof self.ITimelineState)return l.GetRuntime()._UnwrapScriptInterface(e);throw new Error("invalid timeline parameter")}function ValidateTags(e,t=!1){if(!(t&&null==e||"string"==typeof e||Array.isArray(e)))throw new Error("invalid tags")}self.ITimelineControllerObjectType=class extends self.IObjectClass{constructor(e){super(e),l=e,i=e.GetRuntime().GetTimelineManager(),e.GetRuntime()._GetCommonScriptInterfaces().timelineController=this}setInstances(t,i){const n=l.GetRuntime();let s;if(t instanceof self.IWorldInstance)s=[n._UnwrapIWorldInstance(t)];else{if(!Array.isArray(t))throw new TypeError("invalid instances");s=t.map(e=>n._UnwrapIWorldInstance(e))}if(0!==s.length){e.RequireOptionalString(i);const r=s[0].GetObjectClass();GetTCInst()._SetInstancesForNextPlay(r,s,i??"")}}play(e,t){const i=GetTimelineParameter(e);return ValidateTags(t,!0),GetTCInst()._PlayTimeline(i,t??[]),i.GetITimelineState()}*allTimelines(){for(const e of i.GetTimelines())yield e.GetITimelineState()}*timelinesByTags(e){ValidateTags(e);for(const t of i.GetTimelinesByTags(e))yield t.GetITimelineState()}}}{const B=self.C3;B.Plugins.Timeline.Instance=class extends B.SDKInstanceBase{constructor(e,t){super(e),this._nextTimelineObjectClasses=new Map,this.GetRuntime().GetTimelineManager().SetPluginInstance(e)}Release(){super.Release()}_SetTimelineInstanceObjects(e,t){for(const i of e)t.SetTrackInstance(i.trackId,i.instance)}_GetTimelineInstanceObjects(){const e=[],s=(e,t,i)=>{const n=t.pickedInstances[t.startIndex];if(n)return t.startIndex++,e.usedObjectClassInstances.includes(n)||n.IsDestroyed()?s(e,t,i):(e.usedObjectClassInstances.push(n),{trackId:i,instance:n})};for(const t of this._nextTimelineObjectClasses.values())for(const[i,n]of t.trackIdPickedInstances.entries()){const r=s(t,n,i);r&&e.push(r)}return e}_SetInstancesForNextPlay(e,t,i){if(e.IsFamily()&&(e=e.GetFirstPicked().GetObjectClass()),this._nextTimelineObjectClasses.has(e)){const n=this._nextTimelineObjectClasses.get(e).trackIdPickedInstances;if(n.has(i)){const s=new Set([...n.get(i).pickedInstances,...t]);n.set(i,{startIndex:0,pickedInstances:Array.from(s)})}else n.set(i,{startIndex:0,pickedInstances:t})}else this._nextTimelineObjectClasses.set(e,{usedObjectClassInstances:[],trackIdPickedInstances:new Map([[i,{startIndex:0,pickedInstances:t}]])})}_UnsetInstancesForNextPlay(){this._nextTimelineObjectClasses&&this._nextTimelineObjectClasses.clear()}async _PlayTimeline(i,n,e){if(i){const s=this._runtime.GetTimelineManager();let t;const r=[];if(this._nextTimelineObjectClasses.size){let e=this._GetTimelineInstanceObjects();for(;e.length&&((t=s.GetTimelineOfTemplateForInstances(i,e))||((t=s.CreateFromTemplate(i)).ClearTrackInstances(),this._SetTimelineInstanceObjects(e,t)),t.SetTags(n),t.Play()&&r.push(t.GetPlayPromise()),e=this._GetTimelineInstanceObjects()),e.length;);}else i.SetTags(n),i.Play()&&r.push(i.GetPlayPromise());e||this._nextTimelineObjectClasses.clear(),await Promise.all(r)}else e||this._nextTimelineObjectClasses.clear()}}}{const ca=self.C3;let t=[],i=[];ca.Plugins.Timeline.Cnds={PushTriggerTimeline(e){t.push(e)},PopTriggerTimeline(){t.pop()},GetTriggerTimeline(){return t[t.length-1]},PushTriggerKeyframe(e){i.push(e)},PopTriggerKeyframe(e){i.pop()},GetTriggerKeyframe(){return i[i.length-1]},OnTimelineStarted(e){return ca.Plugins.Timeline.Cnds.GetTriggerTimeline()===e},OnTimelineStartedByName(e){const t=ca.Plugins.Timeline.Cnds.GetTriggerTimeline();if(t){const i=this._runtime.GetTimelineManager();for(const n of i.GetTimelinesByName(e))if(ca.equalsNoCase(t.GetName(),n.GetName()))return!0}return!1},OnTimelineStartedByTags(e){const t=ca.Plugins.Timeline.Cnds.GetTriggerTimeline();if(t){const i=this._runtime.GetTimelineManager();for(const n of i.GetTimelinesByTags(e))if(n.HasTags(t.GetTags()))return!0}return!1},OnAnyTimelineStarted(){return!0},OnTimelineFinished(e){return ca.Plugins.Timeline.Cnds.GetTriggerTimeline()===e},OnTimelineFinishedByName(e){const t=ca.Plugins.Timeline.Cnds.GetTriggerTimeline();if(t){const i=this._runtime.GetTimelineManager();for(const n of i.GetTimelinesByName(e))if(ca.equalsNoCase(t.GetName(),n.GetName()))return!0}return!1},OnTimelineFinishedByTags(e){const t=ca.Plugins.Timeline.Cnds.GetTriggerTimeline();if(t){const i=this._runtime.GetTimelineManager();for(const n of i.GetTimelinesByTags(e))if(n.HasTags(t.GetTags()))return!0}return!1},OnAnyTimelineFinished(){return!0},IsPlaying(e){return e.IsPlaying()},IsPlayingByName(e){const t=this._runtime.GetTimelineManager();for(const i of t.GetTimelinesByName(e))if(i.IsPlaying())return!0;return!1},IsPlayingByTags(e){const t=this._runtime.GetTimelineManager();for(const i of t.GetTimelinesByTags(e))if(i.IsPlaying())return!0;return!1},IsAnyPlaying(){const e=[...this._runtime.GetTimelineManager().GetTimelines()];if(e)return e.some(e=>e.IsPlaying())},IsPaused(e){return e.IsPaused()},IsPausedByName(e){const t=this._runtime.GetTimelineManager();for(const i of t.GetTimelinesByName(e))if(i.IsPaused())return!0;return!1},IsPausedByTags(e){const t=this._runtime.GetTimelineManager();for(const i of t.GetTimelinesByTags(e))if(i.IsPaused())return!0;return!1},IsAnyPaused(){const e=[...this._runtime.GetTimelineManager().GetTimelines()];if(e)return e.some(e=>e.IsPaused())},OnTimeSet(e){return ca.Plugins.Timeline.Cnds.GetTriggerTimeline()===e},OnTimeSetByName(e){const t=ca.Plugins.Timeline.Cnds.GetTriggerTimeline();if(t){const i=this._runtime.GetTimelineManager();for(const n of i.GetTimelinesByName(e))if(t===n)return!0}return!1},OnTimeSetByTags(e){const t=ca.Plugins.Timeline.Cnds.GetTriggerTimeline();if(t){const i=this._runtime.GetTimelineManager();for(const n of i.GetTimelinesByTags(e))if(t===n)return!0}return!1},OnAnyKeyframeReached(){return!!ca.Plugins.Timeline.Cnds.GetTriggerKeyframe()},OnKeyframeReached(e,t){const i=ca.Plugins.Timeline.Cnds.GetTriggerKeyframe();if(!i)return!1;if(0===i.GetTags().length||!e)return!1;const n=e?e.split(" "):[];if(0===t){for(const s of n)if(i.HasTag(s))return!0;return!1}for(const r of n)if(!i.HasTag(r))return!1;return!0}}}{const f0=self.C3;f0.Plugins.Timeline.Acts={PlayTimeline(e,t){return this._PlayTimeline(e,t,!1)},async PlayTimelineByName(e,t){const i=this._runtime.GetTimelineManager(),n=[];for(const s of i.GetTimelinesByName(e))n.push(this._PlayTimeline(s,t,!0));this._nextTimelineObjectClasses.clear(),await Promise.all(n)},async PlayAllTimelines(){const e=this._runtime.GetTimelineManager(),t=[];for(const i of e.GetTimelines())i.Play()&&t.push(i.GetPlayPromise());this._nextTimelineObjectClasses.clear(),await Promise.all(t)},PauseTimeline(e){e&&e.Stop()},PauseTimelineByName(e){const t=this._runtime.GetTimelineManager();for(const i of t.GetTimelinesByName(e))f0.Plugins.Timeline.Acts.PauseTimeline.call(this,i)},PauseTimelineByTags(e){const t=this._runtime.GetTimelineManager();for(const i of t.GetTimelinesByTags(e))f0.Plugins.Timeline.Acts.PauseTimeline.call(this,i)},PauseAllTimelines(){const e=this._runtime.GetTimelineManager();for(const t of e.GetTimelines())t.Stop()},ResumeTimeline(e){e&&e.Resume()},ResumeTimelineByName(e){const t=this._runtime.GetTimelineManager();for(const i of t.GetTimelinesByName(e))f0.Plugins.Timeline.Acts.ResumeTimeline.call(this,i)},ResumeTimelineByTags(e){const t=this._runtime.GetTimelineManager();for(const i of t.GetTimelinesByTags(e))f0.Plugins.Timeline.Acts.ResumeTimeline.call(this,i)},ResumeAllTimelines(){const e=this._runtime.GetTimelineManager();for(const t of e.GetTimelines())t.Resume()},StopTimeline(e){e&&e.Reset()},StopTimelineByName(e){const t=this._runtime.GetTimelineManager();for(const i of t.GetTimelinesByName(e))f0.Plugins.Timeline.Acts.StopTimeline.call(this,i)},StopTimelineByTags(e){const t=this._runtime.GetTimelineManager();for(const i of t.GetTimelinesByTags(e))f0.Plugins.Timeline.Acts.StopTimeline.call(this,i)},StopAllTimelines(){const e=this._runtime.GetTimelineManager();for(const t of e.GetTimelines())t.Reset()},SetTimelineTime(e,t){if(e)if(f0.IsFiniteNumber(t))e.SetTime(t);else if(f0.IsString(t)){const i=e.GetKeyframeWithTags(t);i?e.SetTime(i.GetTime()):f0.Plugins.Timeline.Acts.SetTimelineTime.call(this,e,Number(t))}},SetTimelineTimeByName(e,t){const i=this._runtime.GetTimelineManager();for(const n of i.GetTimelinesByName(e))f0.Plugins.Timeline.Acts.SetTimelineTime.call(this,n,t)},SetTimelineTimeByTags(e,t){const i=this._runtime.GetTimelineManager();for(const n of i.GetTimelinesByTags(e))f0.Plugins.Timeline.Acts.SetTimelineTime.call(this,n,t)},SetTimelinePlaybackRate(e,t){e&&e.SetPlaybackRate(t)},SetTimelinePlaybackRateByName(e,t){const i=this._runtime.GetTimelineManager();for(const n of i.GetTimelinesByName(e))f0.Plugins.Timeline.Acts.SetTimelinePlaybackRate.call(this,n,t)},SetTimelinePlaybackRateByTags(e,t){const i=this._runtime.GetTimelineManager();for(const n of i.GetTimelinesByTags(e))f0.Plugins.Timeline.Acts.SetTimelinePlaybackRate.call(this,n,t)},SetInstance(e,t){const i=[...e.GetCurrentSol().GetInstances()];this._SetInstancesForNextPlay(e,i,t)},UnsetInstances(){this._UnsetInstancesForNextPlay()}}}{const nb=self.C3;nb.Plugins.Timeline.Exps={Time(e){const t=this._runtime.GetTimelineManager();for(const i of t.GetTimelinesByName(e))return i.GetTime();for(const n of t.GetTimelinesByTags(e))return n.GetTime();return 0},TotalTime(e){const t=this._runtime.GetTimelineManager();for(const i of t.GetTimelinesByName(e))return i.GetTotalTime();for(const n of t.GetTimelinesByTags(e))return n.GetTotalTime();return 0},Progress(e){const t=this._runtime.GetTimelineManager();for(const i of t.GetTimelinesByName(e))return i.GetTime()/i.GetTotalTime();for(const n of t.GetTimelinesByTags(e))return n.GetTime()/n.GetTotalTime();return 0},KeyframeTags(){const e=nb.Plugins.Timeline.Cnds.GetTriggerKeyframe();return e?e.GetTags().join(" "):""},TimelineName(){const e=nb.Plugins.Timeline.Cnds.GetTriggerTimeline();return e?e.GetName():""},TimelineTags(){const e=nb.Plugins.Timeline.Cnds.GetTriggerTimeline();return e?e.GetStringTags():""},Value(e,t){const i=this._runtime.GetTimelineManager();for(const n of i.GetTimelinesByName(e)){let e=n.GetTrackByName(t);if(e){const s=e.GetPropertyTrack("value");if(s)return s.GetSourceAdapterValue()}else{let e=n.GetTrackById(t);if(e){const r=e.GetPropertyTrack("value");if(r)return r.GetSourceAdapterValue()}}}for(const l of i.GetTimelinesByTags(e)){let e=l.GetTrackByName(t);if(e){const a=e.GetPropertyTrack("value");if(a)return a.GetSourceAdapterValue()}else{let e=l.GetTrackById(t);if(e){const m=e.GetPropertyTrack("value");if(m)return m.GetSourceAdapterValue()}}}return 0},Ease(e,t){1<=(t=t<0?0:t)&&(t=1);const i=self.Ease.ToInternal(e);if(i)return self.Ease.GetRuntimeEase(i)(t,0,1,1);{const n=self.Ease.GetRuntimeEase(e);if(n)return n(t,0,1,1)}return console.warn("[TimelineController.Ease expression] no matching built-in or custom ease function found, returning 0"),0}}}
+}
+
+// scripts/plugins/AJAX/c3runtime/runtime.js
+{
+{const a=self.C3;a.Plugins.AJAX=class extends a.SDKPluginBase{constructor(e){super(e)}Release(){super.Release()}}}{const d=self.C3;d.Plugins.AJAX.Type=class extends d.SDKTypeBase{constructor(e){super(e)}Release(){super.Release()}OnCreate(){}}}{const g=self.C3;g.Plugins.AJAX.Instance=class extends g.SDKInstanceBase{constructor(e,t){if(super(e),this._lastData="",this._lastStatusCode=0,this._curTag="",this._progress=0,this._timeout=-1,this._nextRequestHeaders=new Map,this._nextReponseBinaryData=null,this._nextRequestOverrideMimeType="",this._nextRequestWithCredentials=!1,this._nwjsFs=null,this._nwjsPath=null,this._nwjsAppFolder=null,this._isNWjs=this._runtime.IsNWjs(),this._isNWjs){this._nwjsFs=require("fs"),this._nwjsPath=require("path");const s=self["process"]||nw["process"];this._nwjsAppFolder=this._nwjsPath["dirname"](s["execPath"])+"\\"}}Release(){super.Release()}async _TriggerError(e,t,s){console.error(`[Construct] AJAX request to '${t}' (tag '${e}') failed: `,s),this._curTag=e,await this.TriggerAsync(g.Plugins.AJAX.Cnds.OnAnyError),this._curTag=e,await this.TriggerAsync(g.Plugins.AJAX.Cnds.OnError)}async _TriggerComplete(e){this._curTag=e,await this.TriggerAsync(g.Plugins.AJAX.Cnds.OnAnyComplete),this._curTag=e,await this.TriggerAsync(g.Plugins.AJAX.Cnds.OnComplete)}async _OnProgress(e,t){t["lengthComputable"]&&(this._progress=t["loaded"]/t["total"],this._curTag=e,await this.TriggerAsync(g.Plugins.AJAX.Cnds.OnProgress))}async _OnUploadProgress(e,t){t["lengthComputable"]&&(this._progress=t["loaded"]/t["total"],this._curTag=e,await this.TriggerAsync(g.Plugins.AJAX.Cnds.OnUploadProgress))}_OnError(s,r,e){if(this._isNWjs){const t=this._nwjsFs,a=this._nwjsAppFolder+r;t["existsSync"](a)?t["readFile"](a,{"encoding":"utf8"},(e,t)=>{e?this._TriggerError(s,r,e):(this._lastData=t.replace(/\r\n/g,"\n"),this._TriggerComplete(s))}):this._TriggerError(s,r,e)}else this._TriggerError(s,r,e)}async _DoCordovaRequest(t,s){const e=this._runtime.GetAssetManager(),r=this._nextReponseBinaryData;this._nextReponseBinaryData=null;try{if(r){const a=await e.CordovaFetchLocalFileAsArrayBuffer(s);r.SetArrayBufferTransfer(a),this._lastData=""}else{const i=await e.CordovaFetchLocalFileAsText(s);this._lastData=i.replace(/\r\n/g,"\n")}this._lastStatusCode=0,this._TriggerComplete(t)}catch(e){this._TriggerError(t,s,e)}}_DoRequest(o,u,e,l){return new Promise(t=>{const s=e=>{this._OnError(o,u,e),t()},r=this._nextReponseBinaryData;this._nextReponseBinaryData=null;try{const a=new XMLHttpRequest;a.onreadystatechange=()=>{if(4===a.readyState){if(r?this._lastData="":this._lastData=(a.responseText||"").replace(/\r\n/g,"\n"),this._lastStatusCode=a.status,400<=a.status)this._TriggerError(o,u,a.status+a.statusText);else{const e=this._lastData.length||r&&a.response instanceof ArrayBuffer;this._isNWjs&&!e||!this._isNWjs&&0===a.status&&!e||(r&&r.SetArrayBufferTransfer(a.response),this._TriggerComplete(o))}t()}},a.onerror=s,a.ontimeout=s,a.onabort=s,a["onprogress"]=e=>this._OnProgress(o,e),a["upload"]["onprogress"]=e=>this._OnUploadProgress(o,e),a.open(e,u),0<=this._timeout&&void 0!==a["timeout"]&&(a["timeout"]=this._timeout),a.responseType=r?"arraybuffer":"text",l&&!this._nextRequestHeaders.has("Content-Type")&&("string"!=typeof l?a["setRequestHeader"]("Content-Type","application/octet-stream"):a["setRequestHeader"]("Content-Type","application/x-www-form-urlencoded"));for(const[i,n]of this._nextRequestHeaders)try{a["setRequestHeader"](i,n)}catch(e){console.error(`[Construct] AJAX: Failed to set header '${i}: ${n}': `,e)}if(this._nextRequestHeaders.clear(),this._nextRequestOverrideMimeType){try{a["overrideMimeType"](this._nextRequestOverrideMimeType)}catch(e){console.error("[Construct] AJAX: failed to override MIME type: ",e)}this._nextRequestOverrideMimeType=""}this._nextRequestWithCredentials&&(a.withCredentials=!0,this._nextRequestWithCredentials=!1),l?a.send(l):a.send()}catch(e){s(e)}})}GetDebuggerProperties(){const e="plugins.ajax.debugger";return[{title:e+".title",properties:[{name:e+".last-status-code",value:this._lastStatusCode},{name:e+".last-data",value:this._lastData}]}]}SaveToJson(){return{"lastData":this._lastData,"lastStatusCode":this._lastStatusCode}}LoadFromJson(e){this._lastData=e["lastData"],this._lastStatusCode=e.hasOwnProperty("lastStatusCode")?e["lastStatusCode"]:0,this._curTag="",this._progress=0}}}{const $=self.C3;$.Plugins.AJAX.Cnds={OnComplete(e){return $.equalsNoCase(this._curTag,e)},OnAnyComplete(){return!0},OnError(e){return $.equalsNoCase(this._curTag,e)},OnAnyError(){return!0},OnProgress(e){return $.equalsNoCase(this._curTag,e)},OnUploadProgress(e){return $.equalsNoCase(this._curTag,e)}}}{const da=self.C3;da.Plugins.AJAX.Acts={async Request(e,t){this._runtime.IsCordova()&&da.IsRelativeURL(t)&&this._runtime.GetAssetManager().IsFileProtocol()?await this._DoCordovaRequest(e,t):await this._DoRequest(e,t,"GET",null)},async RequestFile(e,t){this._runtime.IsCordova()&&this._runtime.GetAssetManager().IsFileProtocol()?await this._DoCordovaRequest(e,t):await this._DoRequest(e,t,"GET",null)},async Post(e,t,s,r){await this._DoRequest(e,t,r,s)},async PostBinary(e,t,s,r){if(s){const a=s.GetFirstPicked(this._inst);if(a){const i=a.GetSdkInstance(),n=i.GetArrayBufferReadOnly();await this._DoRequest(e,t,r,n)}}},SetTimeout(e){this._timeout=1e3*e},SetHeader(e,t){this._nextRequestHeaders.set(e,t)},SetResponseBinary(e){if(e){const t=e.GetFirstPicked(this._inst);t&&(this._nextReponseBinaryData=t.GetSdkInstance())}},OverrideMIMEType(e){this._nextRequestOverrideMimeType=e},SetWithCredentials(e){this._nextRequestWithCredentials=!!e}}}{const Aa=self.C3;Aa.Plugins.AJAX.Exps={LastData(){return this._lastData},LastStatusCode(){return this._lastStatusCode},Progress(){return this._progress},Tag(){return this._curTag}}}
+}
+
+// scripts/plugins/Arr/c3runtime/runtime.js
+{
+{const a=self.C3;a.Plugins.Arr=class extends a.SDKPluginBase{constructor(t){super(t)}Release(){super.Release()}}}{const d=self.C3;d.Plugins.Arr.Type=class extends d.SDKTypeBase{constructor(t){super(t)}Release(){super.Release()}OnCreate(){}}}{const g=self.C3,h=self.C3X,i=self.IInstance;function ResizeArray(e,r,s){if(r<e.length)g.truncateArray(e,r);else if(r>e.length)if("function"==typeof s)for(let t=e.length;t<r;++t)e.push(s());else for(let t=e.length;t<r;++t)e.push(s)}g.Plugins.Arr.Instance=class extends g.SDKInstanceBase{constructor(t,e){super(t),this._cx=10,this._cy=1,this._cz=1,this._arr=null,this._forX=[],this._forY=[],this._forZ=[],this._forDepth=-1,e&&(this._cx=e[0],this._cy=e[1],this._cz=e[2]),this._arr=g.MakeFilledArray(this._cx,()=>g.MakeFilledArray(this._cy,()=>g.MakeFilledArray(this._cz,0)))}Release(){this._arr=null,super.Release()}At(t,e,r){return t=Math.floor(t),e=Math.floor(e),r=Math.floor(r),0<=t&&t<this._cx&&0<=e&&e<this._cy&&0<=r&&r<this._cz?this._arr[t][e][r]:0}Set(t,e,r,s){t=Math.floor(t),e=Math.floor(e),r=Math.floor(r),0<=t&&t<this._cx&&0<=e&&e<this._cy&&0<=r&&r<this._cz&&(this._arr[t][e][r]=s)}SetSize(t,r,s){if(t=Math.floor(t),r=Math.floor(r),s=Math.floor(s),r<0&&(r=0),s<0&&(s=0),this._cx!==(t=t<0?0:t)||this._cy!==r||this._cz!==s){this._cx=t,this._cy=r,this._cz=s;const i=this._arr;ResizeArray(i,t,()=>g.MakeFilledArray(r,()=>g.MakeFilledArray(s,0)));for(let e=0;e<t;++e){ResizeArray(i[e],r,()=>g.MakeFilledArray(s,0));for(let t=0;t<r;++t)ResizeArray(i[e][t],s,0)}}}GetWidth(){return this._cx}GetHeight(){return this._cy}GetDepth(){return this._cz}_ShuffleHelper(t,e,r,s,i){for(;0<e;){const h=Math.floor(this._runtime.Random()*e);if(--e,0===t){const o=this.At(e,s,i),n=this.At(h,s,i);this.Set(e,s,i,n),this.Set(h,s,i,o)}else if(1===t){const l=this.At(r,e,i),c=this.At(r,h,i);this.Set(r,e,i,c),this.Set(r,h,i,l)}else if(2===t){const a=this.At(r,s,e),f=this.At(r,s,h);this.Set(r,s,e,f),this.Set(r,s,h,a)}}}GetDebuggerProperties(){const t="plugins.arr.debugger",e="plugins.arr.properties",r=[{title:t+".array-properties.title",properties:[{name:e+".width.name",value:this._cx,onedit:t=>this.SetSize(t,this._cy,this._cz)},{name:e+".height.name",value:this._cy,onedit:t=>this.SetSize(this._cx,t,this._cz)},{name:e+".depth.name",value:this._cz,onedit:t=>this.SetSize(this._cx,this._cy,t)},{name:e+".elements.name",value:this._cx*this._cy*this._cz}]}],s=[];if(1===this._cy&&1===this._cz)for(let e=0;e<this._cx;++e)s.push({name:"$"+e,value:this._arr[e][0][0],onedit:t=>this._arr[e][0][0]=t});else for(let t=0;t<this._cx;++t)s.push({name:"$"+t,value:this._arr[t].toString()});return s.length&&r.push({title:t+".array-data.title",properties:s}),r}GetAsJsonString(){return JSON.stringify({"c2array":!0,"size":[this._cx,this._cy,this._cz],"data":this._arr})}SaveToJson(){return{"size":[this._cx,this._cy,this._cz],"data":this._arr}}LoadFromJson(t){const e=t["size"];this._cx=e[0],this._cy=e[1],this._cz=e[2],this._arr=t["data"]}_GetForX(){return 0<=this._forDepth&&this._forDepth<this._forX.length?this._forX[this._forDepth]:0}_GetForY(){return 0<=this._forDepth&&this._forDepth<this._forY.length?this._forY[this._forDepth]:0}_GetForZ(){return 0<=this._forDepth&&this._forDepth<this._forZ.length?this._forZ[this._forDepth]:0}GetScriptInterfaceClass(){return self.IArrayInstance}};const j=new WeakMap;self.IArrayInstance=class extends i{constructor(){super(),j.set(this,i._GetInitInst().GetSdkInstance())}get width(){return j.get(this).GetWidth()}get height(){return j.get(this).GetHeight()}get depth(){return j.get(this).GetDepth()}setSize(t,e=1,r=1){h.RequireFiniteNumber(t),h.RequireFiniteNumber(e),h.RequireFiniteNumber(r),j.get(this).SetSize(t,e,r)}getAt(t,e=0,r=0){return h.RequireFiniteNumber(t),h.RequireFiniteNumber(e),h.RequireFiniteNumber(r),j.get(this).At(t,e,r)}setAt(t,e,r=0,s=0){if(h.RequireFiniteNumber(e),h.RequireFiniteNumber(r),h.RequireFiniteNumber(s),"number"!=typeof t&&"string"!=typeof t)throw new TypeError("invalid type");j.get(this).Set(e,r,s,t)}}}{const ma=self.C3;function DoForEachTrigger(t,e,r,s,i,h){t.PushCopySol(r);const o=h.GetObjectClass().GetCurrentSol();o.PickOne(h.GetInstance()),e.Retrigger(s,i),t.PopSol(r)}ma.Plugins.Arr.Cnds={CompareX(t,e,r){return ma.compare(this.At(t,0,0),e,r)},CompareXY(t,e,r,s){return ma.compare(this.At(t,e,0),r,s)},CompareXYZ(t,e,r,s,i){return ma.compare(this.At(t,e,r),s,i)},ArrForEach(t){const e=this._runtime,s=e.GetEventSheetManager(),i=e.GetCurrentEvent(),h=i.GetSolModifiers(),r=e.GetEventStack(),o=r.GetCurrentStackFrame(),n=r.Push(i),l=++this._forDepth,c=this._forX,a=this._forY,f=this._forZ,_=this._cx,u=this._cy,p=this._cz;if(l===this._forX.length?(c.push(0),a.push(0),f.push(0)):(c[l]=0,a[l]=0,f[l]=0),e.SetDebuggingEnabled(!1),0===t)for(let r=0;r<_;++r)for(let e=0;e<u;++e)for(let t=0;t<p;++t)c[l]=r,a[l]=e,f[l]=t,DoForEachTrigger(s,i,h,o,n,this);else if(1===t)for(let e=0;e<_;++e)for(let t=0;t<u;++t)c[l]=e,a[l]=t,DoForEachTrigger(s,i,h,o,n,this);else for(let t=0;t<_;++t)c[l]=t,DoForEachTrigger(s,i,h,o,n,this);return e.SetDebuggingEnabled(!0),this._forDepth--,r.Pop(),!1},CompareCurrent(t,e){return ma.compare(this.At(this._GetForX(),this._GetForY(),this._GetForZ()),t,e)},Contains(s){const t=this._cx,i=this._cy,h=this._cz,o=this._arr;for(let r=0;r<t;++r)for(let e=0;e<i;++e)for(let t=0;t<h;++t)if(o[r][e][t]===s)return!0;return!1},IsEmpty(){return 0===this._cx||0===this._cy||0===this._cz},CompareSize(t,e,r){let s=0;switch(t){case 0:s=this._cx;break;case 1:s=this._cy;break;case 2:s=this._cz}return ma.compare(s,e,r)}}}{const n0=self.C3;function CompareValues(t,e){if("number"==typeof t&&"number"==typeof e)return t-e;{const r=t.toString(),s=e.toString();return r<s?-1:s<r?1:0}}n0.Plugins.Arr.Acts={Clear(s){const t=this._cx,i=this._cy,h=this._cz,o=this._arr;for(let r=0;r<t;++r)for(let e=0;e<i;++e)for(let t=0;t<h;++t)o[r][e][t]=s},SetSize(t,e,r){this.SetSize(t,e,r)},SetX(t,e){this.Set(t,0,0,e)},SetXY(t,e,r){this.Set(t,e,0,r)},SetXYZ(t,e,r,s){this.Set(t,e,r,s)},Push(r,s,t){const i=this._cx,h=this._cy,e=this._cz,o=this._arr;if(0===t){const n=n0.MakeFilledArray(h,()=>n0.MakeFilledArray(e,s));0===r?o.push(n):o.unshift(n),this._cx++}else if(1===t){for(let t=0;t<i;++t){const l=n0.MakeFilledArray(e,s);0===r?o[t].push(l):o[t].unshift(l)}this._cy++}else{for(let e=0;e<i;++e)for(let t=0;t<h;++t)0===r?o[e][t].push(s):o[e][t].unshift(s);this._cz++}},Pop(r,t){const s=this._cx,i=this._cy,e=this._cz,h=this._arr;if(0===t)0!==s&&(0===r?h.pop():h.shift(),this._cx--);else if(1===t){if(0!==i){for(let t=0;t<s;++t)0===r?h[t].pop():h[t].shift();this._cy--}}else if(0!==e){for(let e=0;e<s;++e)for(let t=0;t<i;++t)0===r?h[e][t].pop():h[e][t].shift();this._cz--}},Reverse(t){const r=this._cx,s=this._cy,e=this._cz,i=this._arr;if(0!==r&&0!==s&&0!==e)if(0===t)i.reverse();else if(1===t)for(let t=0;t<r;++t)i[t].reverse();else for(let e=0;e<r;++e)for(let t=0;t<s;++t)i[e][t].reverse()},Sort(t){const r=this._cx,s=this._cy,e=this._cz,i=this._arr;if(0!==r&&0!==s&&0!==e)if(0===t)i.sort((t,e)=>CompareValues(t[0][0],e[0][0]));else if(1===t)for(let t=0;t<r;++t)i[t].sort((t,e)=>CompareValues(t[0],e[0]));else for(let e=0;e<r;++e)for(let t=0;t<s;++t)i[e][t].sort(CompareValues)},Sort2(t){const i=this._cx,h=this._cy,e=this._cz,o=this._arr;if(0!==i&&0!==h&&0!==e)if(0===t)o.sort((e,r)=>{for(let t=0;t<h;++t){const s=CompareValues(e[t][0],r[t][0]);if(0!==s)return s}return 0});else if(1===t)for(let e=0;e<h;++e){const r=[];for(let t=0;t<i;++t)r.push(o[t][e]);r.sort((t,e)=>CompareValues(t[0],e[0]));for(let t=0;t<i;++t)o[t][e]=r[t]}else if(2===t){const s=[];for(let t=0;t<h;++t)s.push(t);s.sort((e,r)=>{for(let t=0;t<i;++t){const s=CompareValues(o[t][e],o[t][r]);if(0!==s)return s}return 0});for(let e=0;e<i;++e){let t=[];for(const n of s)t.push(o[e][n]);o[e]=t}}else if(3===t)for(let t=0;t<i;++t)o[t].sort((t,e)=>CompareValues(t[0],e[0]));else for(let e=0;e<i;++e)for(let t=0;t<h;++t)o[e][t].sort(CompareValues)},Shuffle(r){const s=this._cx,i=this._cy,h=this._cz;if(0!==s&&0!==i&&0!==h)if(0===r)for(let e=0;e<i;++e)for(let t=0;t<h;++t)this._ShuffleHelper(r,s,0,e,t);else if(1===r)for(let e=0;e<s;++e)for(let t=0;t<h;++t)this._ShuffleHelper(r,i,e,0,t);else for(let e=0;e<s;++e)for(let t=0;t<i;++t)this._ShuffleHelper(r,h,e,t,0)},Delete(r,t){if(!((r=Math.floor(r))<0)){const s=this._cx,i=this._cy,e=this._cz,h=this._arr;if(0===t)s<=r||(h.splice(r,1),this._cx--);else if(1===t){if(!(i<=r)){for(let t=0;t<s;++t)h[t].splice(r,1);this._cy--}}else if(!(e<=r)){for(let e=0;e<s;++e)for(let t=0;t<i;++t)h[e][t].splice(r,1);this._cz--}}},Insert(r,s,t){if(!((s=Math.floor(s))<0)){const i=this._cx,h=this._cy,e=this._cz,o=this._arr;if(0===t)i<s||(o.splice(s,0,n0.MakeFilledArray(h,()=>n0.MakeFilledArray(e,r))),this._cx++);else if(1===t){if(!(h<s)){for(let t=0;t<i;++t)o[t].splice(s,0,n0.MakeFilledArray(e,r));this._cy++}}else if(!(s>e)){for(let e=0;e<i;++e)for(let t=0;t<h;++t)o[e][t].splice(s,0,r);this._cz++}}},SplitString(t,e,r){const s=t.split(e);this.SetSize(s.length,1,1);for(let e=0,t=s.length;e<t;++e){let t=s[e];0===r?String(Number(t))===t&&(t=Number(t)):2===r&&(t=Number(t)),this.Set(e,0,0,t)}},JSONLoad(t){let e=null;try{e=JSON.parse(t)}catch(t){return void console.error("[Construct] Failed to parse JSON: ",t)}if(e["c2array"]){const r=e["size"];this._cx=r[0],this._cy=r[1],this._cz=r[2],this._arr=e["data"]}},JSONDownload(t){const e=URL.createObjectURL(new Blob([this.GetAsJsonString()],{type:"application/json"}));this._runtime.InvokeDownload(e,t)}}}{const Q1=self.C3;Q1.Plugins.Arr.Exps={At(t,e,r){return this.At(t,e||0,r||0)},Width(){return this._cx},Height(){return this._cy},Depth(){return this._cz},CurX(){return this._GetForX()},CurY(){return this._GetForY()},CurZ(){return this._GetForZ()},CurValue(){return this.At(this._GetForX(),this._GetForY(),this._GetForZ())},Front(){return this.At(0,0,0)},Back(){return this.At(this._cx-1,0,0)},IndexOf(r){const s=this._arr;for(let t=0,e=this._cx;t<e;++t)if(s[t][0][0]===r)return t;return-1},LastIndexOf(e){const r=this._arr;for(let t=this._cx-1;0<=t;--t)if(r[t][0][0]===e)return t;return-1},JoinString(t){let e=[];for(let t=0;t<this._cx;++t)e.push(this.At(t,0,0));return e.join(t)},AsJSON(){return this.GetAsJsonString()}}}
+}
+
+// scripts/plugins/Sprite/c3runtime/runtime.js
+{
+{const a=self.C3;a.Plugins.Sprite=class extends a.SDKPluginBase{constructor(t){super(t)}Release(){super.Release()}}}{const d=self.C3,e=self.C3X,f=[],g=(d.Plugins.Sprite.Type=class extends d.SDKTypeBase{constructor(t){super(t),this._animations=t.GetAnimations()}Release(){d.clearArray(this._animations),super.Release()}OnCreate(){for(const t of this._animations)t.LoadAllAssets(this._runtime)}LoadTextures(e){const n={sampling:this._runtime.GetSampling()};return Promise.all(this._animations.map(t=>t.LoadAllTextures(e,n)))}ReleaseTextures(){for(const t of this._animations)t.ReleaseAllTextures()}OnDynamicTextureLoadComplete(){this._UpdateAllCurrentTexture()}_UpdateAllCurrentTexture(){for(const t of this._objectClass.instancesIncludingPendingCreate())t.GetSdkInstance()._UpdateCurrentTexture()}FinishCondition(t){d.Plugins.Sprite.FinishCollisionCondition(this,t)}BeforeRunAction(t){f.push({objectClass:null,createHierarchy:!1,instances:[]})}_SpawnPickInstance(t,e,n){const i=f.at(-1);i.objectClass=t,i.createHierarchy=n,i.instances.push(e)}AfterRunAction(t){const e=f.pop(),n=e.objectClass,i=e.createHierarchy;if(n){const r=new Map;for(const a of e.instances)a.CollectInstancesToPick(r,n,i);for(const[s,o]of r)s.GetCurrentSol().SetSetPicked(o)}}_AddAnimation(t){const e=this.GetObjectClass().AddAnimation(t),n=this.GetRuntime(),i=e.GetFrameAt(0);return i.GetImageInfo().LoadStaticTexture(n.GetRenderer(),{sampling:n.GetSampling()}).then(()=>this._UpdateAllCurrentTexture()),e}_RemoveAnimation(t){for(const e of this._objectClass.instancesIncludingPendingCreate())e.GetSdkInstance()._OnAnimationRemoved(t);this.GetObjectClass().RemoveAnimation(t)}_AddAnimationFrame(t,e){const n=this._objectClass.GetAnimationByName(t);if(!n)throw new Error(`cannot find animation name '${t}'`);let i=n.FrameTagOrIndexToIndex(e);i<0&&(i+=n.GetFrameCount()+1);const r=d.AnimationFrameInfo.CreateDynamic(this.GetRuntime()),a=(n.InsertFrameAt(r,i),this.GetRuntime());r.GetImageInfo().LoadStaticTexture(a.GetRenderer(),{sampling:a.GetSampling()}).then(()=>this._UpdateAllCurrentTexture());for(const s of this._objectClass.instancesIncludingPendingCreate())s.GetSdkInstance()._OnAnimationFramesChanged();return r}_RemoveAnimationFrame(t,e){const n=this._objectClass.GetAnimationByName(t);if(!n)throw new Error(`cannot find animation name '${t}'`);if(1===n.GetFrameCount())throw new Error(`cannot remove last frame from animation '${t}'`);let i=n.FrameTagOrIndexToIndex(e);i<0&&(i+=n.GetFrameCount()),n.RemoveFrameAt(i);for(const r of this._objectClass.instancesIncludingPendingCreate())r.GetSdkInstance()._OnAnimationFramesChanged()}GetScriptInterfaceClass(){return self.ISpriteObjectType}},new WeakMap);self.ISpriteObjectType=class extends self.IObjectClass{constructor(t){super(t),g.set(this,t.GetSdkType())}getAnimation(t){e.RequireString(t);const n=g.get(this).GetObjectClass().GetAnimationByName(t);return n?n.GetIAnimation():null}getAllAnimations(){return g.get(this).GetObjectClass().GetAllAnimations().map(t=>t.GetIAnimation())}addAnimation(t){return e.RequireString(t),g.get(this)._AddAnimation(t).GetIAnimation()}removeAnimation(t){e.RequireString(t),g.get(this)._RemoveAnimation(t)}addAnimationFrame(t,n){if(e.RequireString(t),"number"!=typeof n&&"string"!=typeof n)throw new TypeError("invalid insert location");return g.get(this)._AddAnimationFrame(t,n).GetIAnimationFrame()}removeAnimationFrame(t,n){if(e.RequireString(t),"number"!=typeof n&&"string"!=typeof n)throw new TypeError("invalid insert location");g.get(this)._RemoveAnimationFrame(t,n)}}}{const ea=self.C3,fa=self.C3X,ga=0,ha=1,ia=2,ja=3,ka=ea.New(ea.Rect),la=ea.New(ea.Quad),ma=ea.New(ea.Vector2),na=1,oa=2,pa=4,qa=(ea.Plugins.Sprite.Instance=class extends ea.SDKWorldInstanceBase{constructor(t,e){super(t);let n=!0,i="",r=0,a=!0;e&&(n=!!e[ga],i=e[ha],r=e[ia],a=e[ja]),this._currentAnimation=this._objectClass.GetAnimationByName(i)||this._objectClass.GetAnimations()[0],this._currentFrameIndex=ea.clamp(r,0,this._currentAnimation.GetFrameCount()-1),this._currentAnimationFrame=this._currentAnimation.GetFrameAt(this._currentFrameIndex);const s=this._currentAnimationFrame.GetImageInfo(),o=(this._currentTexture=s.GetTexture(),this._currentRcTex=s.GetTexRect(),this._currentQuadTex=s.GetTexQuad(),this.HandleRendererContextLoss(),t.SetFlag(oa,!0),t.SetFlag(na,0<=this._currentAnimation.GetSpeed()),this._currentAnimationSpeed=Math.abs(this._currentAnimation.GetSpeed()),this._currentAnimationRepeatTo=this._currentAnimation.GetRepeatTo(),this._animationTimer=ea.New(ea.KahanSum),this._frameStartTime=0,this._animationRepeats=0,this._animTriggerName="",this._changeAnimFrameIndex=-1,this._changeAnimationName="",this._changeAnimationFrom=0,this.GetWorldInfo());this._bquadRef=o.GetBoundingQuad(),o.SetVisible(n),o.SetCollisionEnabled(a),o.SetOriginX(this._currentAnimationFrame.GetOriginX()),o.SetOriginY(this._currentAnimationFrame.GetOriginY()),o.SetSourceCollisionPoly(this._currentAnimationFrame.GetCollisionPoly()),o.SetBboxChanged(),1===this._objectClass.GetAnimationCount()&&1===this._objectClass.GetAnimations()[0].GetFrameCount()||0===this._currentAnimationSpeed||this._StartTicking()}Release(){this._currentAnimation=null,this._currentAnimationFrame=null,this._currentTexture=null,this._animationTimer=null,super.Release()}GetCurrentImageInfo(){return this._currentAnimationFrame.GetImageInfo()}IsOriginalSizeKnown(){return!0}OnRendererContextLost(){this._currentTexture=null}OnRendererContextRestored(){this._UpdateCurrentTexture()}Draw(t){const e=this._currentTexture;if(null!==e){t.SetTexture(e);const n=this.GetWorldInfo();n.HasMesh()?this._DrawMesh(n,t):this._DrawStandard(n,t)}}_DrawStandard(t,e){let n=this._bquadRef;this._runtime.IsPixelRoundingEnabled()&&(n=t.PixelRoundQuad(n)),e.Quad4(n,this._currentQuadTex)}_DrawMesh(e,t){const n=e.GetTransformedMesh();if(e.IsMeshChanged()){e.CalculateBbox(ka,la,!1);let t=la;this._runtime.IsPixelRoundingEnabled()&&(t=e.PixelRoundQuad(t)),n.CalculateTransformedMesh(e.GetSourceMesh(),t,this._currentQuadTex),e.SetMeshChanged(!1)}n.Draw(t)}GetAnimationTime(){return this._animationTimer.Get()}IsAnimationPlaying(){return this._inst.GetFlag(oa)}SetAnimationPlaying(t){this._inst.SetFlag(oa,t)}IsPlayingForwards(){return this._inst.GetFlag(na)}SetPlayingForwards(t){this._inst.SetFlag(na,t)}IsInAnimationTrigger(){return this._inst.GetFlag(pa)}SetInAnimationTrigger(t){this._inst.SetFlag(pa,t)}Tick(){this._changeAnimationName&&this._DoChangeAnimation(),0<=this._changeAnimFrameIndex&&this._DoChangeAnimFrame();const t=this._currentAnimationSpeed;if(this.IsAnimationPlaying()&&0!==t){const e=this._runtime.GetDt(this._inst),n=(this._animationTimer.Add(e),this.GetAnimationTime()),i=this._currentAnimationFrame,r=i.GetDuration()/t;if(!(n<this._frameStartTime+r)){const a=this._currentAnimation,s=this._currentAnimationRepeatTo,o=a.GetFrameCount(),m=a.GetRepeatCount(),h=a.IsLooping(),u=a.IsPingPong(),c=(this.IsPlayingForwards()?this._currentFrameIndex++:this._currentFrameIndex--,this._frameStartTime+=r,this._currentFrameIndex>=o&&(u?(this.SetPlayingForwards(!1),this._currentFrameIndex=o-2):!h&&(this._animationRepeats++,this._animationRepeats>=m)?this._FinishAnimation(!1):this._currentFrameIndex=s),this._currentFrameIndex<0&&(u?(this._currentFrameIndex=1,this.SetPlayingForwards(!0),h||(this._animationRepeats++,this._animationRepeats>=m&&this._FinishAnimation(!0))):!h&&(this._animationRepeats++,this._animationRepeats>=m)?this._FinishAnimation(!0):this._currentFrameIndex=s),this._currentFrameIndex=ea.clamp(this._currentFrameIndex,0,o-1),a.GetFrameAt(this._currentFrameIndex));n>this._frameStartTime+c.GetDuration()/t&&(this._frameStartTime=n),this._OnFrameChanged(i,c)}}else this._StopTicking()}_FinishAnimation(t){this._currentFrameIndex=t?0:this._currentAnimation.GetFrameCount()-1,this.SetAnimationPlaying(!1),this._animTriggerName=this._currentAnimation.GetName(),this.SetInAnimationTrigger(!0),this.DispatchScriptEvent("animationend",!1,{animationName:this._animTriggerName}),this.Trigger(ea.Plugins.Sprite.Cnds.OnAnyAnimFinished),this.Trigger(ea.Plugins.Sprite.Cnds.OnAnimFinished),this.SetInAnimationTrigger(!1),this._animationRepeats=0}_OnFrameChanged(n,i,t){if(n!==i){const e=this.GetWorldInfo(),r=n.GetImageInfo(),a=i.GetImageInfo(),s=r.GetWidth(),o=r.GetHeight(),m=a.GetWidth(),h=a.GetHeight(),u=(t&&t.onFrameChange?t.onFrameChange(e,s,o,m,h):(s!==m&&e.SetWidth(e.GetWidth()*(m/s)),o!==h&&e.SetHeight(e.GetHeight()*(h/o))),e.SetOriginX(i.GetOriginX()),e.SetOriginY(i.GetOriginY()),e.SetSourceCollisionPoly(i.GetCollisionPoly()),e.SetBboxChanged(),this._currentAnimationFrame=i,this._currentTexture=a.GetTexture(),this._currentRcTex=a.GetTexRect(),this._currentQuadTex=a.GetTexQuad(),this.GetInstance().GetBehaviorInstances());for(let t=0,e=u.length;t<e;++t)u[t].OnSpriteFrameChanged(n,i);this.DispatchScriptEvent("framechange",!1,{animationName:this._currentAnimation.GetName(),animationFrame:this._currentFrameIndex}),this.Trigger(ea.Plugins.Sprite.Cnds.OnFrameChanged),this._runtime.UpdateRender()}}_StartAnim(t){this.SetAnimationPlaying(!0),this._frameStartTime=this.GetAnimationTime(),1===t&&0!==this._currentFrameIndex&&(this._changeAnimFrameIndex=0,this.IsInAnimationTrigger()||this._DoChangeAnimFrame()),this._StartTicking()}_SetAnim(t,e,n){this._changeAnimationName=t,this._changeAnimationFrom=e,this._StartTicking(),!n&&this.IsInAnimationTrigger()||this._DoChangeAnimation()}_GetCurrentAnimation(){return this._currentAnimation}_GetCurrentAnimationName(){return this._changeAnimationName||this._currentAnimation.GetName()}_OnAnimationRemoved(t){ea.equalsNoCase(t,this._GetCurrentAnimationName())&&this._SetAnim(this._objectClass.GetFirstAnimation().GetName(),1,!0)}_SetAnimFrame(t){if("string"==typeof t)if(String(Number(t))===t)t=Number(t);else{const e=this._objectClass.GetAnimationByName(this._GetCurrentAnimationName());if(!e)return;if(-1===(t=e.GetFrameIndexByTag(t)))return}isFinite(t)&&(this._changeAnimFrameIndex=t,this.IsInAnimationTrigger()||this._DoChangeAnimFrame())}_OnAnimationFramesChanged(){if(!this._changeAnimationName&&-1===this._changeAnimFrameIndex){const t=this._currentAnimationFrame,e=this._currentAnimation.GetFrameAt(ea.clamp(this._currentFrameIndex,0,this._currentAnimation.GetFrameCount()-1));t!==e&&this._OnFrameChanged(t,e),1<this._currentAnimation.GetFrameCount()&&0<this._currentAnimationSpeed&&this._StartTicking()}}_GetAnimFrame(){return this._currentFrameIndex}_GetAnimFrameTag(){return this._currentAnimationFrame.GetTag()}_SetAnimSpeed(t){this._currentAnimationSpeed=Math.abs(t),this.SetPlayingForwards(0<=t),0<this._currentAnimationSpeed&&this._StartTicking()}_GetAnimSpeed(){return this.IsPlayingForwards()?this._currentAnimationSpeed:-this._currentAnimationSpeed}_SetAnimRepeatToFrame(t){"string"==typeof t&&-1===(t=this._currentAnimation.GetFrameIndexByTag(t))||(t=ea.clamp(Math.floor(t),0,this._currentAnimation.GetFrameCount()-1),this._currentAnimationRepeatTo=t)}_GetAnimRepeatToFrame(){return this._currentAnimationRepeatTo}_DoChangeAnimation(t){const e=this._currentAnimationFrame,n=this._objectClass.GetAnimationByName(this._changeAnimationName);if(this._changeAnimationName="",n&&(n!==this._currentAnimation||!this.IsAnimationPlaying())){this._currentAnimation=n,this.SetPlayingForwards(0<=n.GetSpeed()),this._currentAnimationSpeed=Math.abs(n.GetSpeed()),this._currentAnimationRepeatTo=n.GetRepeatTo(),this._currentFrameIndex=ea.clamp(this._currentFrameIndex,0,this._currentAnimation.GetFrameCount()-1),1===this._changeAnimationFrom&&(this._currentFrameIndex=0),this.SetAnimationPlaying(!0),this._frameStartTime=this.GetAnimationTime();const i=this._currentAnimation.GetFrameAt(this._currentFrameIndex);this._OnFrameChanged(e,i,t)}}_DoChangeAnimFrame(t){const e=this._currentAnimationFrame,n=this._currentFrameIndex;if(this._currentFrameIndex=ea.clamp(Math.floor(this._changeAnimFrameIndex),0,this._currentAnimation.GetFrameCount()-1),this._changeAnimFrameIndex=-1,t||n!==this._currentFrameIndex){const i=this._currentAnimation.GetFrameAt(this._currentFrameIndex);this._OnFrameChanged(e,i),this._frameStartTime=this.GetAnimationTime()}}_UpdateCurrentTexture(){const t=this._currentAnimationFrame.GetImageInfo();this._currentTexture=t.GetTexture(),this._currentRcTex=t.GetTexRect(),this._currentQuadTex=t.GetTexQuad(),this.GetWorldInfo().SetMeshChanged(!0)}GetTexture(){return this._currentTexture}GetTexRect(){return this._currentRcTex}GetTexQuad(){return this._currentQuadTex}GetImagePointCount(){return this._currentAnimationFrame.GetImagePointCount()}GetImagePoint(t){const e=this._currentAnimationFrame,n=this.GetWorldInfo();let i=null;if("string"==typeof t)i=e.GetImagePointByName(t);else{if("number"!=typeof t)throw new TypeError("expected string or number");i=e.GetImagePointByIndex(t-1)}let r=n.GetTotalZElevation();if(!i)return[n.GetX(),n.GetY(),r];if(ma.copy(i.GetVec2()),n.HasMesh()){const[a,s,o]=n.GetSourceMesh().TransformPoint(ma.getX(),ma.getY());ma.set(a,s),r+=o}return ma.offset(-e.GetOriginX(),-e.GetOriginY()),ma.scale(n.GetWidth(),n.GetHeight()),ma.rotate(n.GetAngle()),ma.offset(n.GetX(),n.GetY()),[ma.getX(),ma.getY(),r]}GetCollisionPolyPointCount(){return this.GetWorldInfo().GetTransformedCollisionPoly().pointCount()}GetCollisionPolyPoint(t){t=Math.floor(t);const e=this.GetWorldInfo(),n=e.GetTransformedCollisionPoly(),i=n.pointCount();if((t=t===i?0:t)<0||i<=t)return[0,0];const r=n.pointsArr();return[r[2*t+0]+e.GetX(),r[2*t+1]+e.GetY()]}GetDebuggerProperties(){const e=ea.Plugins.Sprite.Acts,t="plugins.sprite.debugger.animation-properties";return[{title:t+".title",properties:[{name:t+".current-animation",value:this._currentAnimation.GetName(),onedit:t=>this.CallAction(e.SetAnim,t,0)},{name:t+".current-frame",value:this._currentFrameIndex,onedit:t=>this.CallAction(e.SetAnimFrame,t)},{name:t+".is-playing",value:this.IsAnimationPlaying(),onedit:t=>t?this.CallAction(e.StartAnim,0):this.CallAction(e.StopAnim)},{name:t+".speed",value:this._currentAnimationSpeed,onedit:t=>this.CallAction(e.SetAnimSpeed,t)},{name:t+".repeats",value:this._animationRepeats,onedit:t=>this._animationRepeats=t}]}]}SaveToJson(){const t={"a":this._currentAnimation.GetSID()},e=(0!==this._frameStartTime&&(t["fs"]=this._frameStartTime),this.GetAnimationTime()),n=(0!==e&&(t["at"]=e),0!==this._currentFrameIndex&&(t["f"]=this._currentFrameIndex),0!==this._currentAnimationSpeed&&(t["cas"]=this._currentAnimationSpeed),1!==this._animationRepeats&&(t["ar"]=this._animationRepeats),0!==this._currentAnimationRepeatTo&&(t["rt"]=this._currentAnimationRepeatTo),this.IsAnimationPlaying()||(t["ap"]=this.IsAnimationPlaying()),this.IsPlayingForwards()||(t["af"]=this.IsPlayingForwards()),this.GetWorldInfo());return n.IsCollisionEnabled()&&(t["ce"]=n.IsCollisionEnabled()),t}LoadFromJson(t){const e=this.GetObjectClass().GetAnimationBySID(t["a"]),n=(e&&(this._currentAnimation=e),this._frameStartTime=t.hasOwnProperty("fs")?t["fs"]:0,this._animationTimer.Set(t.hasOwnProperty("at")?t["at"]:0),t.hasOwnProperty("f")?t["f"]:0),i=(this._currentFrameIndex=ea.clamp(n,0,this._currentAnimation.GetFrameCount()-1),this._currentAnimationSpeed=t.hasOwnProperty("cas")?t["cas"]:0,this._animationRepeats=t.hasOwnProperty("ar")?t["ar"]:1,t.hasOwnProperty("rt")?t["rt"]:0),r=(this._currentAnimationRepeatTo=ea.clamp(i,0,this._currentAnimation.GetFrameCount()-1),this.SetAnimationPlaying(!t.hasOwnProperty("ap")||!!t["ap"]),this.SetPlayingForwards(!t.hasOwnProperty("af")||!!t["af"]),this._currentAnimation.GetFrameAt(this._currentFrameIndex)),a=(this._currentAnimationFrame=r,this._UpdateCurrentTexture(),this.GetWorldInfo());a.SetOriginX(r.GetOriginX()),a.SetOriginY(r.GetOriginY()),a.SetSourceCollisionPoly(r.GetCollisionPoly()),a.SetCollisionEnabled(!!t["ce"]),this.IsAnimationPlaying()&&this._StartTicking()}GetPropertyValueByIndex(t){const e=this.GetWorldInfo();switch(t){case ja:return e.IsCollisionEnabled();case ia:return ea.clamp(this._currentFrameIndex,0,this._currentAnimation.GetFrameCount()-1);case ha:return this._currentAnimation.GetName()}}SetPropertyValueByIndex(t,e,n){const i=this.GetWorldInfo();switch(t){case ja:i.SetCollisionEnabled(!!e);break;case ia:{this.SetAnimationPlaying(!1);const r=this._currentAnimation.GetFrameCount()-1,a=e=ea.clamp(e,0,r),s=this._currentAnimation.GetFrameAt(this._currentFrameIndex),o=this._currentAnimation.GetFrameAt(a);this._OnFrameChanged(s,o,n),this._currentFrameIndex=ea.clamp(a,0,r);break}case ha:{this._changeAnimationName=e,this._DoChangeAnimation(n);const m=this._currentAnimation.GetFrameCount();1<m&&0<this._currentAnimation.GetSpeed()?this._StartTicking():this._StopTicking();break}}}GetScriptInterfaceClass(){return self.ISpriteInstance}},new WeakMap),ra=new Map([["current-frame",0],["beginning",1]]);self.ISpriteInstance=class extends self.IWorldInstance{constructor(){super(),qa.set(this,self.IInstance._GetInitInst().GetSdkInstance())}getImagePointCount(){return qa.get(this).GetImagePointCount()}getImagePointX(t){return this.getImagePoint(t)[0]}getImagePointY(t){return this.getImagePoint(t)[1]}getImagePointZ(t){return this.getImagePoint(t)[2]}getImagePoint(t){if("string"!=typeof t&&"number"!=typeof t)throw new TypeError("expected string or number");return qa.get(this).GetImagePoint(t)}getPolyPointCount(){return qa.get(this).GetCollisionPolyPointCount()}getPolyPointX(t){return fa.RequireFiniteNumber(t),qa.get(this).GetCollisionPolyPoint(t)[0]}getPolyPointY(t){return fa.RequireFiniteNumber(t),qa.get(this).GetCollisionPolyPoint(t)[1]}getPolyPoint(t){return fa.RequireFiniteNumber(t),qa.get(this).GetCollisionPolyPoint(t)}stopAnimation(){qa.get(this).SetAnimationPlaying(!1)}startAnimation(t="current-frame"){fa.RequireString(t);const e=ra.get(t);if(void 0===e)throw new Error("invalid mode");qa.get(this)._StartAnim(e)}setAnimation(t,e="beginning"){fa.RequireString(t),fa.RequireString(e);const n=ra.get(e);if(void 0===n)throw new Error("invalid mode");const i=qa.get(this);if(!i.GetObjectClass().GetAnimationByName(t))throw new Error(`animation name "${t}" does not exist`);i._SetAnim(t,n)}getAnimation(t){fa.RequireString(t);const e=qa.get(this).GetObjectClass().GetAnimationByName(t);return e?e.GetIAnimation():null}get animation(){return qa.get(this)._GetCurrentAnimation().GetIAnimation()}get animationName(){return qa.get(this)._GetCurrentAnimationName()}set animationFrame(t){fa.RequireFiniteNumber(t),qa.get(this)._SetAnimFrame(t)}get animationFrame(){return qa.get(this)._GetAnimFrame()}set animationFrameTag(t){fa.RequireString(t),qa.get(this)._SetAnimFrame(t)}get animationFrameTag(){return qa.get(this)._GetAnimFrameTag()}set animationSpeed(t){fa.RequireFiniteNumber(t),qa.get(this)._SetAnimSpeed(t)}get animationSpeed(){return qa.get(this)._GetAnimSpeed()}set animationRepeatToFrame(t){fa.RequireFiniteNumber(t),qa.get(this)._SetAnimRepeatToFrame(t)}get animationRepeatToFrame(){return qa.get(this)._GetAnimRepeatToFrame()}get imageWidth(){return qa.get(this).GetCurrentImageInfo().GetWidth()}get imageHeight(){return qa.get(this).GetCurrentImageInfo().GetHeight()}getImageSize(){const t=qa.get(this).GetCurrentImageInfo();return[t.GetWidth(),t.GetHeight()]}async replaceCurrentAnimationFrame(t){fa.RequireInstanceOf(t,Blob);const e=qa.get(this),n=e.GetRuntime(),i=e.GetCurrentImageInfo(),r=ea.New(ea.ImageInfo);if(r.LoadDynamicBlobAsset(n,t),await r.LoadStaticTexture(n.GetRenderer(),{sampling:n.GetSampling()}),e.WasReleased())r.Release();else{i.ReplaceWith(r);const a=e.GetSdkType();a._UpdateAllCurrentTexture(),a.GetObjectClass().Dispatcher().dispatchEvent(new ea.Event("animationframeimagechange")),n.UpdateRender()}}setSolidCollisionFilter(t,e){fa.RequireString(e),qa.get(this).GetWorldInfo().SetSolidCollisionFilter(!!t,e)}}}{const Vb=self.C3;Vb.Plugins.Sprite.Cnds={IsAnimPlaying(t){return Vb.equalsNoCase(this._GetCurrentAnimationName(),t)},CompareFrame(t,e){return Vb.compare(this._currentFrameIndex,t,e)},CompareFrameTag(t,e){if("string"!=typeof e)return!1;const n=this._currentAnimationFrame.GetTag();return Vb.compare(n.toLowerCase(),t,e.toLowerCase())},CompareAnimSpeed(t,e){return Vb.compare(this._GetAnimSpeed(),t,e)},OnAnimFinished(t){return Vb.equalsNoCase(this._animTriggerName,t)},OnAnyAnimFinished(){return!0},OnFrameChanged(){return!0},IsMirrored(){return this.GetWorldInfo().GetWidth()<0},IsFlipped(){return this.GetWorldInfo().GetHeight()<0},OnURLLoaded(){return!0},OnURLFailed(){return!0},IsCollisionEnabled(){return this.GetWorldInfo().IsCollisionEnabled()}}}{const d1=self.C3;d1.Plugins.Sprite.Acts={Spawn(t,e,n,i,r){if(t&&e){const[a,s]=this.GetImagePoint(n),o=this._runtime.CreateInstance(t,e,a,s,i,r);if(o){if(i&&e.SortAndAddInstancesByZIndex(o),t.GetPlugin().IsRotatable()){const h=o.GetWorldInfo();h.SetAngle(this.GetWorldInfo().GetAngle()),h.SetBboxChanged()}const m=this._runtime.GetEventSheetManager();m.BlockFlushingInstances(!0),o._TriggerOnCreatedOnSelfAndRelated(),m.BlockFlushingInstances(!1),t!==this._runtime.GetCurrentAction().GetObjectClass()&&this._sdkType._SpawnPickInstance(t,o,i)}}},StopAnim(){this.SetAnimationPlaying(!1)},StartAnim(t){this._StartAnim(t)},SetAnim(t,e){this._SetAnim(t,e)},SetAnimFrame(t){this._SetAnimFrame(t)},SetAnimSpeed(t){this._SetAnimSpeed(t)},SetAnimRepeatToFrame(t){this._SetAnimRepeatToFrame(t)},AddRemoveAnimation(e,t){try{0===e?this.GetSdkType()._AddAnimation(t):this.GetSdkType()._RemoveAnimation(t)}catch(t){console.error(`[Construct] Error ${0===e?"adding":"removing"} animation: `,t)}},AddRemoveAnimationFrame(e,t,n){try{0===e?this.GetSdkType()._AddAnimationFrame(t,n):this.GetSdkType()._RemoveAnimationFrame(t,n)}catch(t){console.error(`[Construct] Error ${0===e?"adding":"removing"} animation frame: `,t)}},SetMirrored(t){const e=this.GetWorldInfo(),n=e.GetWidth(),i=Math.abs(n)*(0===t?-1:1);n!==i&&(e.SetWidth(i),e.SetBboxChanged())},SetFlipped(t){const e=this.GetWorldInfo(),n=e.GetHeight(),i=Math.abs(n)*(0===t?-1:1);n!==i&&(e.SetHeight(i),e.SetBboxChanged())},SetScale(t){const e=this._currentAnimationFrame,n=e.GetImageInfo(),i=this.GetWorldInfo(),r=i.GetWidth()<0?-1:1,a=i.GetHeight()<0?-1:1,s=n.GetWidth()*t*r,o=n.GetHeight()*t*a;i.GetWidth()===s&&i.GetHeight()===o||(i.SetSize(s,o),i.SetBboxChanged())},async LoadURL(t,e,n){const i=this._currentAnimationFrame,r=i.GetImageInfo(),a=this.GetWorldInfo(),s=this._runtime,o=this._sdkType;if(r.GetURL()===t)0===e&&(a.SetSize(r.GetWidth(),r.GetHeight()),a.SetBboxChanged()),this.Trigger(d1.Plugins.Sprite.Cnds.OnURLLoaded);else{const m=d1.New(d1.ImageInfo);try{if(await m.LoadDynamicAsset(s,t),!m.IsLoaded())throw new Error("image failed to load");if(this.WasReleased())return void m.Release();await m.LoadStaticTexture(s.GetRenderer(),{sampling:s.GetSampling()})}catch(t){return console.error("Load image from URL failed: ",t),void(this.WasReleased()||this.Trigger(d1.Plugins.Sprite.Cnds.OnURLFailed))}this.WasReleased()?m.Release():(r.ReplaceWith(m),o._UpdateAllCurrentTexture(),o.GetObjectClass().Dispatcher().dispatchEvent(new d1.Event("animationframeimagechange")),s.UpdateRender(),0===e&&(a.SetSize(r.GetWidth(),r.GetHeight()),a.SetBboxChanged()),await this.TriggerAsync(d1.Plugins.Sprite.Cnds.OnURLLoaded))}},SetCollisions(t){this.GetWorldInfo().SetCollisionEnabled(t)},SetSolidCollisionFilter(t,e){this.GetWorldInfo().SetSolidCollisionFilter(0===t,e)},SetEffect(t){this.GetWorldInfo().SetBlendMode(t),this._runtime.UpdateRender()}}}{const dc=self.C3;dc.Plugins.Sprite.Exps={AnimationFrame(){return this._GetAnimFrame()},AnimationFrameTag(){return this._GetAnimFrameTag()},AnimationFrameCount(){return this._currentAnimation.GetFrameCount()},AnimationName(){return this._currentAnimation.GetName()},AnimationSpeed(){return this._GetAnimSpeed()},OriginalAnimationSpeed(){return this._currentAnimation.GetSpeed()},ImagePointX(t){return this.GetImagePoint(t)[0]},ImagePointY(t){return this.GetImagePoint(t)[1]},ImagePointZ(t){return this.GetImagePoint(t)[2]},ImagePointCount(){return this.GetImagePointCount()},ImageWidth(){return this.GetCurrentImageInfo().GetWidth()},ImageHeight(){return this.GetCurrentImageInfo().GetHeight()},PolyPointXAt(t){return this.GetCollisionPolyPoint(t)[0]},PolyPointYAt(t){return this.GetCollisionPolyPoint(t)[1]},PolyPointCount(){return this.GetCollisionPolyPointCount()}}}
+}
+
 // scripts/plugins/NinePatch/c3runtime/runtime.js
 {
 {const a=self.C3;a.Plugins.NinePatch=class extends a.SDKPluginBase{constructor(t){super(t)}Release(){super.Release()}}}{const d=self.C3;d.Plugins.NinePatch.Type=class extends d.SDKTypeBase{constructor(t){super(t),this._textureSet=null,this._drawable=null}Release(){this.ReleaseTextures(),super.Release()}OnCreate(){this.GetImageInfo().LoadAsset(this._runtime)}async LoadTextures(t){const e=this.GetImageInfo();this._drawable=await e.ExtractImageToCanvas()}CreatePatch(t,e,s,i){!this._textureSet&&this._drawable&&(this._textureSet=new self.NinePatchTextureSet(this),this._textureSet.CreateTextures(this._drawable,t,e,s,i))}ReleaseTextures(){this._textureSet&&(this._textureSet.Release(),this._textureSet=null)}GetTextureSet(){return this._textureSet}}}{const m=self.C3,n=0,o=1,p=2,q=3,r=4,s=5,t=6,u=7,v=8,w=m.New(m.Rect),x=m.New(m.Rect),y=m.New(m.Quad);m.Plugins.NinePatch.Instance=class extends m.SDKWorldInstanceBase{constructor(e,i){super(e),this._leftMargin=16,this._rightMargin=16,this._topMargin=16,this._bottomMargin=16,this._edges=1,this._fill=1,this._isSeamless=!0,this._callback3d=null,i&&(this._leftMargin=i[n],this._rightMargin=i[o],this._topMargin=i[p],this._bottomMargin=i[q],this._edges=i[r],this._fill=i[s],this._isSeamless=!!i[v],this.GetWorldInfo().SetVisible(!!i[t])),this._sdkType.CreatePatch(this._leftMargin,this._rightMargin,this._topMargin,this._bottomMargin)}Release(){super.Release()}_Set3DCallback(t){this._callback3d=t}Draw(t){const e=this.GetWorldInfo(),s=e.GetBoundingQuad();this._Draw(t,s.getTlx(),s.getTly(),e.GetWidth(),e.GetHeight())}_Draw(t,e,s,i,a){let h=this._sdkType.GetTextureSet();if(h||(this._sdkType.CreatePatch(this._leftMargin,this._rightMargin,this._topMargin,this._bottomMargin),h=this._sdkType.GetTextureSet())){const r=h.GetImageWidth(),l=h.GetImageHeight(),n=Math.min(this._leftMargin,r),c=Math.min(this._rightMargin,r),_=Math.min(this._topMargin,l),o=Math.min(this._bottomMargin,l),u=r-c,g=l-o,d=this._isSeamless?1:0,T=this._edges,x=this._fill;if(0<n&&0<_&&this._DrawPatch(t,h.GetTexture(),0,0,n+d,_+d,e,s,n+d,_+d),0<c&&0<_&&this._DrawPatch(t,h.GetTexture(),u-d,0,c+d,_+d,e+i-c-d,s,c+d,_+d),0<c&&0<o&&this._DrawPatch(t,h.GetTexture(),u-d,g-d,c+d,o+d,e+i-c-d,s+a-o-d,c+d,o+d),0<n&&0<o&&this._DrawPatch(t,h.GetTexture(),0,g-d,n+d,o+d,e,s+a-o-d,n+d,o+d),0===T){const G=2===x?0:d;0<n&&_<g&&this._TilePatch(t,h.GetLeftTexture(),e,s+_,n+G,a-_-o,0,0),0<c&&_<g&&this._TilePatch(t,h.GetRightTexture(),e+i-c-G,s+_,c+G,a-_-o,G,0),0<_&&n<u&&this._TilePatch(t,h.GetTopTexture(),e+n,s,i-n-c,_+G,0,0),0<o&&n<u&&this._TilePatch(t,h.GetBottomTexture(),e+n,s+a-o-G,i-n-c,o+G,0,G)}else 1===T&&(0<n&&_<g&&this._DrawPatch(t,h.GetTexture(),0,_,n,g-_,e,s+_,n,a-_-o),0<c&&_<g&&this._DrawPatch(t,h.GetTexture(),u,_,c,g-_,e+i-c,s+_,c,a-_-o),0<_&&n<u&&this._DrawPatch(t,h.GetTexture(),n,0,u-n,_,e+n,s,i-n-c,_),0<o)&&n<u&&this._DrawPatch(t,h.GetTexture(),n,g,u-n,o,e+n,s+a-o,i-n-c,o);_<g&&n<u&&(0===x?this._TilePatch(t,h.GetFillTexture(),e+n,s+_,i-n-c,a-_-o,0,0):1===x&&this._DrawPatch(t,h.GetTexture(),n,_,u-n,g-_,e+n,s+_,i-n-c,a-_-o))}}_DrawPatch(t,e,s,i,a,h,r,l,n,c){const _=e.GetWidth(),o=e.GetHeight();if(t.SetTexture(e),w.set(r,l,r+n,l+c),x.set(s/_,i/o,(s+a)/_,(i+h)/o),null===this._callback3d){const u=this.GetWorldInfo(),g=u.GetBoundingQuad(),d=g.getTlx(),T=g.getTly();w.offset(-d,-T),y.setFromRotatedRect(w,u.GetAngle()),y.offset(d,T),t.Quad3(y,x)}else this._callback3d(w,x)}_TilePatch(t,e,s,i,a,h,r,l){const n=e.GetWidth(),c=e.GetHeight();if(t.SetTexture(e),w.set(s,i,s+a,i+h),x.set(-r/n,-l/c,(a-r)/n,(h-l)/c),null===this._callback3d){const _=this.GetWorldInfo(),o=_.GetBoundingQuad(),u=o.getTlx(),g=o.getTly();w.offset(-u,-g),y.setFromRotatedRect(w,_.GetAngle()),y.offset(u,g),t.Quad3(y,x)}else this._callback3d(w,x)}GetCurrentImageInfo(){this._objectClass.GetImageInfo()}GetPropertyValueByIndex(t){}SetPropertyValueByIndex(t,e){}}}{const Da=self.C3;Da.Plugins.NinePatch.Cnds={}}{const Ea=self.C3;Ea.Plugins.NinePatch.Acts={SetEffect(t){this.GetWorldInfo().SetBlendMode(t),this._runtime.UpdateRender()}}}{const Ga=self.C3;Ga.Plugins.NinePatch.Exps={}}
@@ -1306,19 +1336,9 @@ const C3=self.C3,GESTURE_HOLD_THRESHOLD=15,GESTURE_HOLD_TIMEOUT=500,GESTURE_TAP_
 const C3=self.C3;function CloneDrawable(e){const t=C3.CreateCanvas(e.width,e.height),r=t.getContext("2d");return r.drawImage(e,0,0),t}self.NinePatchTextureSet=class{constructor(e){this._sdkType=e,this._runtime=this._sdkType.GetRuntime(),this._texture=null,this._fillTexture=null,this._leftTexture=null,this._rightTexture=null,this._topTexture=null,this._bottomTexture=null,this._imageWidth=0,this._imageHeight=0,this._renderer=this._runtime.GetRenderer(),this._isLoading=!1,this._wasReleased=!1}Release(){this._renderer.IsContextLost()||(this._renderer.DeleteTexture(this._texture),this._renderer.DeleteTexture(this._fillTexture),this._renderer.DeleteTexture(this._leftTexture),this._renderer.DeleteTexture(this._rightTexture),this._renderer.DeleteTexture(this._topTexture),this._renderer.DeleteTexture(this._bottomTexture)),this._texture=null,this._fillTexture=null,this._leftTexture=null,this._rightTexture=null,this._topTexture=null,this._bottomTexture=null,this._sdkType=null,this._renderer=null,this._wasReleased=!0}WasReleased(){return this._wasReleased}CreateTextures(e,t,r,i,s){this._SliceImage(e,t,r,i,s)}HasCreatedTextures(){return!!this._texture}_SliceImage(e,t,r,i,s){if(!this._wasReleased){const a=e.width,h=e.height,l=(this._imageWidth=a,this._imageHeight=h,t=Math.min(Math.floor(t),a),r=Math.min(Math.floor(r),a),i=Math.min(Math.floor(i),h),a-r),u=h-(s=Math.min(Math.floor(s),h)),n=this._runtime.GetSampling(),_=this._runtime.GetCanvasManager().GetTextureAnisotropy();this._texture=this._renderer.CreateStaticTexture(CloneDrawable(e),{sampling:n,anisotropy:_}),t<l&&i<u&&(this._fillTexture=this._renderer.CreateStaticTexture(this._SliceSubImage(CloneDrawable(e),t,i,l,u),{wrapX:"repeat",wrapY:"repeat",sampling:n,anisotropy:_})),0<t&&i<u&&(this._leftTexture=this._renderer.CreateStaticTexture(this._SliceSubImage(CloneDrawable(e),0,i,t,u),{wrapY:"repeat",sampling:n,anisotropy:_})),0<r&&i<u&&(this._rightTexture=this._renderer.CreateStaticTexture(this._SliceSubImage(CloneDrawable(e),l,i,a,u),{wrapY:"repeat",sampling:n,anisotropy:_})),0<i&&t<l&&(this._topTexture=this._renderer.CreateStaticTexture(this._SliceSubImage(CloneDrawable(e),t,0,l,i),{wrapX:"repeat",sampling:n,anisotropy:_})),0<s&&t<l&&(this._bottomTexture=this._renderer.CreateStaticTexture(this._SliceSubImage(CloneDrawable(e),t,u,l,h),{wrapX:"repeat",sampling:n,anisotropy:_}))}}_SliceSubImage(e,t,r,i,s){const a=i-t,h=s-r,l=C3.CreateCanvas(a,h),u=l.getContext("2d");return u.drawImage(e,t,r,a,h,0,0,a,h),l}GetImageWidth(){return this._imageWidth}GetImageHeight(){return this._imageHeight}GetTexture(){return this._texture}GetFillTexture(){return this._fillTexture}GetLeftTexture(){return this._leftTexture}GetRightTexture(){return this._rightTexture}GetTopTexture(){return this._topTexture}GetBottomTexture(){return this._bottomTexture}};
 }
 
-// scripts/plugins/Sprite/c3runtime/runtime.js
-{
-{const a=self.C3;a.Plugins.Sprite=class extends a.SDKPluginBase{constructor(t){super(t)}Release(){super.Release()}}}{const d=self.C3,e=self.C3X,f=[],g=(d.Plugins.Sprite.Type=class extends d.SDKTypeBase{constructor(t){super(t),this._animations=t.GetAnimations()}Release(){d.clearArray(this._animations),super.Release()}OnCreate(){for(const t of this._animations)t.LoadAllAssets(this._runtime)}LoadTextures(e){const n={sampling:this._runtime.GetSampling()};return Promise.all(this._animations.map(t=>t.LoadAllTextures(e,n)))}ReleaseTextures(){for(const t of this._animations)t.ReleaseAllTextures()}OnDynamicTextureLoadComplete(){this._UpdateAllCurrentTexture()}_UpdateAllCurrentTexture(){for(const t of this._objectClass.instancesIncludingPendingCreate())t.GetSdkInstance()._UpdateCurrentTexture()}FinishCondition(t){d.Plugins.Sprite.FinishCollisionCondition(this,t)}BeforeRunAction(t){f.push({objectClass:null,createHierarchy:!1,instances:[]})}_SpawnPickInstance(t,e,n){const i=f.at(-1);i.objectClass=t,i.createHierarchy=n,i.instances.push(e)}AfterRunAction(t){const e=f.pop(),n=e.objectClass,i=e.createHierarchy;if(n){const r=new Map;for(const a of e.instances)a.CollectInstancesToPick(r,n,i);for(const[s,o]of r)s.GetCurrentSol().SetSetPicked(o)}}_AddAnimation(t){const e=this.GetObjectClass().AddAnimation(t),n=this.GetRuntime(),i=e.GetFrameAt(0);return i.GetImageInfo().LoadStaticTexture(n.GetRenderer(),{sampling:n.GetSampling()}).then(()=>this._UpdateAllCurrentTexture()),e}_RemoveAnimation(t){for(const e of this._objectClass.instancesIncludingPendingCreate())e.GetSdkInstance()._OnAnimationRemoved(t);this.GetObjectClass().RemoveAnimation(t)}_AddAnimationFrame(t,e){const n=this._objectClass.GetAnimationByName(t);if(!n)throw new Error(`cannot find animation name '${t}'`);let i=n.FrameTagOrIndexToIndex(e);i<0&&(i+=n.GetFrameCount()+1);const r=d.AnimationFrameInfo.CreateDynamic(this.GetRuntime()),a=(n.InsertFrameAt(r,i),this.GetRuntime());r.GetImageInfo().LoadStaticTexture(a.GetRenderer(),{sampling:a.GetSampling()}).then(()=>this._UpdateAllCurrentTexture());for(const s of this._objectClass.instancesIncludingPendingCreate())s.GetSdkInstance()._OnAnimationFramesChanged();return r}_RemoveAnimationFrame(t,e){const n=this._objectClass.GetAnimationByName(t);if(!n)throw new Error(`cannot find animation name '${t}'`);if(1===n.GetFrameCount())throw new Error(`cannot remove last frame from animation '${t}'`);let i=n.FrameTagOrIndexToIndex(e);i<0&&(i+=n.GetFrameCount()),n.RemoveFrameAt(i);for(const r of this._objectClass.instancesIncludingPendingCreate())r.GetSdkInstance()._OnAnimationFramesChanged()}GetScriptInterfaceClass(){return self.ISpriteObjectType}},new WeakMap);self.ISpriteObjectType=class extends self.IObjectClass{constructor(t){super(t),g.set(this,t.GetSdkType())}getAnimation(t){e.RequireString(t);const n=g.get(this).GetObjectClass().GetAnimationByName(t);return n?n.GetIAnimation():null}getAllAnimations(){return g.get(this).GetObjectClass().GetAllAnimations().map(t=>t.GetIAnimation())}addAnimation(t){return e.RequireString(t),g.get(this)._AddAnimation(t).GetIAnimation()}removeAnimation(t){e.RequireString(t),g.get(this)._RemoveAnimation(t)}addAnimationFrame(t,n){if(e.RequireString(t),"number"!=typeof n&&"string"!=typeof n)throw new TypeError("invalid insert location");return g.get(this)._AddAnimationFrame(t,n).GetIAnimationFrame()}removeAnimationFrame(t,n){if(e.RequireString(t),"number"!=typeof n&&"string"!=typeof n)throw new TypeError("invalid insert location");g.get(this)._RemoveAnimationFrame(t,n)}}}{const ea=self.C3,fa=self.C3X,ga=0,ha=1,ia=2,ja=3,ka=ea.New(ea.Rect),la=ea.New(ea.Quad),ma=ea.New(ea.Vector2),na=1,oa=2,pa=4,qa=(ea.Plugins.Sprite.Instance=class extends ea.SDKWorldInstanceBase{constructor(t,e){super(t);let n=!0,i="",r=0,a=!0;e&&(n=!!e[ga],i=e[ha],r=e[ia],a=e[ja]),this._currentAnimation=this._objectClass.GetAnimationByName(i)||this._objectClass.GetAnimations()[0],this._currentFrameIndex=ea.clamp(r,0,this._currentAnimation.GetFrameCount()-1),this._currentAnimationFrame=this._currentAnimation.GetFrameAt(this._currentFrameIndex);const s=this._currentAnimationFrame.GetImageInfo(),o=(this._currentTexture=s.GetTexture(),this._currentRcTex=s.GetTexRect(),this._currentQuadTex=s.GetTexQuad(),this.HandleRendererContextLoss(),t.SetFlag(oa,!0),t.SetFlag(na,0<=this._currentAnimation.GetSpeed()),this._currentAnimationSpeed=Math.abs(this._currentAnimation.GetSpeed()),this._currentAnimationRepeatTo=this._currentAnimation.GetRepeatTo(),this._animationTimer=ea.New(ea.KahanSum),this._frameStartTime=0,this._animationRepeats=0,this._animTriggerName="",this._changeAnimFrameIndex=-1,this._changeAnimationName="",this._changeAnimationFrom=0,this.GetWorldInfo());this._bquadRef=o.GetBoundingQuad(),o.SetVisible(n),o.SetCollisionEnabled(a),o.SetOriginX(this._currentAnimationFrame.GetOriginX()),o.SetOriginY(this._currentAnimationFrame.GetOriginY()),o.SetSourceCollisionPoly(this._currentAnimationFrame.GetCollisionPoly()),o.SetBboxChanged(),1===this._objectClass.GetAnimationCount()&&1===this._objectClass.GetAnimations()[0].GetFrameCount()||0===this._currentAnimationSpeed||this._StartTicking()}Release(){this._currentAnimation=null,this._currentAnimationFrame=null,this._currentTexture=null,this._animationTimer=null,super.Release()}GetCurrentImageInfo(){return this._currentAnimationFrame.GetImageInfo()}IsOriginalSizeKnown(){return!0}OnRendererContextLost(){this._currentTexture=null}OnRendererContextRestored(){this._UpdateCurrentTexture()}Draw(t){const e=this._currentTexture;if(null!==e){t.SetTexture(e);const n=this.GetWorldInfo();n.HasMesh()?this._DrawMesh(n,t):this._DrawStandard(n,t)}}_DrawStandard(t,e){let n=this._bquadRef;this._runtime.IsPixelRoundingEnabled()&&(n=t.PixelRoundQuad(n)),e.Quad4(n,this._currentQuadTex)}_DrawMesh(e,t){const n=e.GetTransformedMesh();if(e.IsMeshChanged()){e.CalculateBbox(ka,la,!1);let t=la;this._runtime.IsPixelRoundingEnabled()&&(t=e.PixelRoundQuad(t)),n.CalculateTransformedMesh(e.GetSourceMesh(),t,this._currentQuadTex),e.SetMeshChanged(!1)}n.Draw(t)}GetAnimationTime(){return this._animationTimer.Get()}IsAnimationPlaying(){return this._inst.GetFlag(oa)}SetAnimationPlaying(t){this._inst.SetFlag(oa,t)}IsPlayingForwards(){return this._inst.GetFlag(na)}SetPlayingForwards(t){this._inst.SetFlag(na,t)}IsInAnimationTrigger(){return this._inst.GetFlag(pa)}SetInAnimationTrigger(t){this._inst.SetFlag(pa,t)}Tick(){this._changeAnimationName&&this._DoChangeAnimation(),0<=this._changeAnimFrameIndex&&this._DoChangeAnimFrame();const t=this._currentAnimationSpeed;if(this.IsAnimationPlaying()&&0!==t){const e=this._runtime.GetDt(this._inst),n=(this._animationTimer.Add(e),this.GetAnimationTime()),i=this._currentAnimationFrame,r=i.GetDuration()/t;if(!(n<this._frameStartTime+r)){const a=this._currentAnimation,s=this._currentAnimationRepeatTo,o=a.GetFrameCount(),m=a.GetRepeatCount(),h=a.IsLooping(),u=a.IsPingPong(),c=(this.IsPlayingForwards()?this._currentFrameIndex++:this._currentFrameIndex--,this._frameStartTime+=r,this._currentFrameIndex>=o&&(u?(this.SetPlayingForwards(!1),this._currentFrameIndex=o-2):!h&&(this._animationRepeats++,this._animationRepeats>=m)?this._FinishAnimation(!1):this._currentFrameIndex=s),this._currentFrameIndex<0&&(u?(this._currentFrameIndex=1,this.SetPlayingForwards(!0),h||(this._animationRepeats++,this._animationRepeats>=m&&this._FinishAnimation(!0))):!h&&(this._animationRepeats++,this._animationRepeats>=m)?this._FinishAnimation(!0):this._currentFrameIndex=s),this._currentFrameIndex=ea.clamp(this._currentFrameIndex,0,o-1),a.GetFrameAt(this._currentFrameIndex));n>this._frameStartTime+c.GetDuration()/t&&(this._frameStartTime=n),this._OnFrameChanged(i,c)}}else this._StopTicking()}_FinishAnimation(t){this._currentFrameIndex=t?0:this._currentAnimation.GetFrameCount()-1,this.SetAnimationPlaying(!1),this._animTriggerName=this._currentAnimation.GetName(),this.SetInAnimationTrigger(!0),this.DispatchScriptEvent("animationend",!1,{animationName:this._animTriggerName}),this.Trigger(ea.Plugins.Sprite.Cnds.OnAnyAnimFinished),this.Trigger(ea.Plugins.Sprite.Cnds.OnAnimFinished),this.SetInAnimationTrigger(!1),this._animationRepeats=0}_OnFrameChanged(n,i,t){if(n!==i){const e=this.GetWorldInfo(),r=n.GetImageInfo(),a=i.GetImageInfo(),s=r.GetWidth(),o=r.GetHeight(),m=a.GetWidth(),h=a.GetHeight(),u=(t&&t.onFrameChange?t.onFrameChange(e,s,o,m,h):(s!==m&&e.SetWidth(e.GetWidth()*(m/s)),o!==h&&e.SetHeight(e.GetHeight()*(h/o))),e.SetOriginX(i.GetOriginX()),e.SetOriginY(i.GetOriginY()),e.SetSourceCollisionPoly(i.GetCollisionPoly()),e.SetBboxChanged(),this._currentAnimationFrame=i,this._currentTexture=a.GetTexture(),this._currentRcTex=a.GetTexRect(),this._currentQuadTex=a.GetTexQuad(),this.GetInstance().GetBehaviorInstances());for(let t=0,e=u.length;t<e;++t)u[t].OnSpriteFrameChanged(n,i);this.DispatchScriptEvent("framechange",!1,{animationName:this._currentAnimation.GetName(),animationFrame:this._currentFrameIndex}),this.Trigger(ea.Plugins.Sprite.Cnds.OnFrameChanged),this._runtime.UpdateRender()}}_StartAnim(t){this.SetAnimationPlaying(!0),this._frameStartTime=this.GetAnimationTime(),1===t&&0!==this._currentFrameIndex&&(this._changeAnimFrameIndex=0,this.IsInAnimationTrigger()||this._DoChangeAnimFrame()),this._StartTicking()}_SetAnim(t,e,n){this._changeAnimationName=t,this._changeAnimationFrom=e,this._StartTicking(),!n&&this.IsInAnimationTrigger()||this._DoChangeAnimation()}_GetCurrentAnimation(){return this._currentAnimation}_GetCurrentAnimationName(){return this._changeAnimationName||this._currentAnimation.GetName()}_OnAnimationRemoved(t){ea.equalsNoCase(t,this._GetCurrentAnimationName())&&this._SetAnim(this._objectClass.GetFirstAnimation().GetName(),1,!0)}_SetAnimFrame(t){if("string"==typeof t)if(String(Number(t))===t)t=Number(t);else{const e=this._objectClass.GetAnimationByName(this._GetCurrentAnimationName());if(!e)return;if(-1===(t=e.GetFrameIndexByTag(t)))return}isFinite(t)&&(this._changeAnimFrameIndex=t,this.IsInAnimationTrigger()||this._DoChangeAnimFrame())}_OnAnimationFramesChanged(){if(!this._changeAnimationName&&-1===this._changeAnimFrameIndex){const t=this._currentAnimationFrame,e=this._currentAnimation.GetFrameAt(ea.clamp(this._currentFrameIndex,0,this._currentAnimation.GetFrameCount()-1));t!==e&&this._OnFrameChanged(t,e),1<this._currentAnimation.GetFrameCount()&&0<this._currentAnimationSpeed&&this._StartTicking()}}_GetAnimFrame(){return this._currentFrameIndex}_GetAnimFrameTag(){return this._currentAnimationFrame.GetTag()}_SetAnimSpeed(t){this._currentAnimationSpeed=Math.abs(t),this.SetPlayingForwards(0<=t),0<this._currentAnimationSpeed&&this._StartTicking()}_GetAnimSpeed(){return this.IsPlayingForwards()?this._currentAnimationSpeed:-this._currentAnimationSpeed}_SetAnimRepeatToFrame(t){"string"==typeof t&&-1===(t=this._currentAnimation.GetFrameIndexByTag(t))||(t=ea.clamp(Math.floor(t),0,this._currentAnimation.GetFrameCount()-1),this._currentAnimationRepeatTo=t)}_GetAnimRepeatToFrame(){return this._currentAnimationRepeatTo}_DoChangeAnimation(t){const e=this._currentAnimationFrame,n=this._objectClass.GetAnimationByName(this._changeAnimationName);if(this._changeAnimationName="",n&&(n!==this._currentAnimation||!this.IsAnimationPlaying())){this._currentAnimation=n,this.SetPlayingForwards(0<=n.GetSpeed()),this._currentAnimationSpeed=Math.abs(n.GetSpeed()),this._currentAnimationRepeatTo=n.GetRepeatTo(),this._currentFrameIndex=ea.clamp(this._currentFrameIndex,0,this._currentAnimation.GetFrameCount()-1),1===this._changeAnimationFrom&&(this._currentFrameIndex=0),this.SetAnimationPlaying(!0),this._frameStartTime=this.GetAnimationTime();const i=this._currentAnimation.GetFrameAt(this._currentFrameIndex);this._OnFrameChanged(e,i,t)}}_DoChangeAnimFrame(t){const e=this._currentAnimationFrame,n=this._currentFrameIndex;if(this._currentFrameIndex=ea.clamp(Math.floor(this._changeAnimFrameIndex),0,this._currentAnimation.GetFrameCount()-1),this._changeAnimFrameIndex=-1,t||n!==this._currentFrameIndex){const i=this._currentAnimation.GetFrameAt(this._currentFrameIndex);this._OnFrameChanged(e,i),this._frameStartTime=this.GetAnimationTime()}}_UpdateCurrentTexture(){const t=this._currentAnimationFrame.GetImageInfo();this._currentTexture=t.GetTexture(),this._currentRcTex=t.GetTexRect(),this._currentQuadTex=t.GetTexQuad(),this.GetWorldInfo().SetMeshChanged(!0)}GetTexture(){return this._currentTexture}GetTexRect(){return this._currentRcTex}GetTexQuad(){return this._currentQuadTex}GetImagePointCount(){return this._currentAnimationFrame.GetImagePointCount()}GetImagePoint(t){const e=this._currentAnimationFrame,n=this.GetWorldInfo();let i=null;if("string"==typeof t)i=e.GetImagePointByName(t);else{if("number"!=typeof t)throw new TypeError("expected string or number");i=e.GetImagePointByIndex(t-1)}let r=n.GetTotalZElevation();if(!i)return[n.GetX(),n.GetY(),r];if(ma.copy(i.GetVec2()),n.HasMesh()){const[a,s,o]=n.GetSourceMesh().TransformPoint(ma.getX(),ma.getY());ma.set(a,s),r+=o}return ma.offset(-e.GetOriginX(),-e.GetOriginY()),ma.scale(n.GetWidth(),n.GetHeight()),ma.rotate(n.GetAngle()),ma.offset(n.GetX(),n.GetY()),[ma.getX(),ma.getY(),r]}GetCollisionPolyPointCount(){return this.GetWorldInfo().GetTransformedCollisionPoly().pointCount()}GetCollisionPolyPoint(t){t=Math.floor(t);const e=this.GetWorldInfo(),n=e.GetTransformedCollisionPoly(),i=n.pointCount();if((t=t===i?0:t)<0||i<=t)return[0,0];const r=n.pointsArr();return[r[2*t+0]+e.GetX(),r[2*t+1]+e.GetY()]}GetDebuggerProperties(){const e=ea.Plugins.Sprite.Acts,t="plugins.sprite.debugger.animation-properties";return[{title:t+".title",properties:[{name:t+".current-animation",value:this._currentAnimation.GetName(),onedit:t=>this.CallAction(e.SetAnim,t,0)},{name:t+".current-frame",value:this._currentFrameIndex,onedit:t=>this.CallAction(e.SetAnimFrame,t)},{name:t+".is-playing",value:this.IsAnimationPlaying(),onedit:t=>t?this.CallAction(e.StartAnim,0):this.CallAction(e.StopAnim)},{name:t+".speed",value:this._currentAnimationSpeed,onedit:t=>this.CallAction(e.SetAnimSpeed,t)},{name:t+".repeats",value:this._animationRepeats,onedit:t=>this._animationRepeats=t}]}]}SaveToJson(){const t={"a":this._currentAnimation.GetSID()},e=(0!==this._frameStartTime&&(t["fs"]=this._frameStartTime),this.GetAnimationTime()),n=(0!==e&&(t["at"]=e),0!==this._currentFrameIndex&&(t["f"]=this._currentFrameIndex),0!==this._currentAnimationSpeed&&(t["cas"]=this._currentAnimationSpeed),1!==this._animationRepeats&&(t["ar"]=this._animationRepeats),0!==this._currentAnimationRepeatTo&&(t["rt"]=this._currentAnimationRepeatTo),this.IsAnimationPlaying()||(t["ap"]=this.IsAnimationPlaying()),this.IsPlayingForwards()||(t["af"]=this.IsPlayingForwards()),this.GetWorldInfo());return n.IsCollisionEnabled()&&(t["ce"]=n.IsCollisionEnabled()),t}LoadFromJson(t){const e=this.GetObjectClass().GetAnimationBySID(t["a"]),n=(e&&(this._currentAnimation=e),this._frameStartTime=t.hasOwnProperty("fs")?t["fs"]:0,this._animationTimer.Set(t.hasOwnProperty("at")?t["at"]:0),t.hasOwnProperty("f")?t["f"]:0),i=(this._currentFrameIndex=ea.clamp(n,0,this._currentAnimation.GetFrameCount()-1),this._currentAnimationSpeed=t.hasOwnProperty("cas")?t["cas"]:0,this._animationRepeats=t.hasOwnProperty("ar")?t["ar"]:1,t.hasOwnProperty("rt")?t["rt"]:0),r=(this._currentAnimationRepeatTo=ea.clamp(i,0,this._currentAnimation.GetFrameCount()-1),this.SetAnimationPlaying(!t.hasOwnProperty("ap")||!!t["ap"]),this.SetPlayingForwards(!t.hasOwnProperty("af")||!!t["af"]),this._currentAnimation.GetFrameAt(this._currentFrameIndex)),a=(this._currentAnimationFrame=r,this._UpdateCurrentTexture(),this.GetWorldInfo());a.SetOriginX(r.GetOriginX()),a.SetOriginY(r.GetOriginY()),a.SetSourceCollisionPoly(r.GetCollisionPoly()),a.SetCollisionEnabled(!!t["ce"]),this.IsAnimationPlaying()&&this._StartTicking()}GetPropertyValueByIndex(t){const e=this.GetWorldInfo();switch(t){case ja:return e.IsCollisionEnabled();case ia:return ea.clamp(this._currentFrameIndex,0,this._currentAnimation.GetFrameCount()-1);case ha:return this._currentAnimation.GetName()}}SetPropertyValueByIndex(t,e,n){const i=this.GetWorldInfo();switch(t){case ja:i.SetCollisionEnabled(!!e);break;case ia:{this.SetAnimationPlaying(!1);const r=this._currentAnimation.GetFrameCount()-1,a=e=ea.clamp(e,0,r),s=this._currentAnimation.GetFrameAt(this._currentFrameIndex),o=this._currentAnimation.GetFrameAt(a);this._OnFrameChanged(s,o,n),this._currentFrameIndex=ea.clamp(a,0,r);break}case ha:{this._changeAnimationName=e,this._DoChangeAnimation(n);const m=this._currentAnimation.GetFrameCount();1<m&&0<this._currentAnimation.GetSpeed()?this._StartTicking():this._StopTicking();break}}}GetScriptInterfaceClass(){return self.ISpriteInstance}},new WeakMap),ra=new Map([["current-frame",0],["beginning",1]]);self.ISpriteInstance=class extends self.IWorldInstance{constructor(){super(),qa.set(this,self.IInstance._GetInitInst().GetSdkInstance())}getImagePointCount(){return qa.get(this).GetImagePointCount()}getImagePointX(t){return this.getImagePoint(t)[0]}getImagePointY(t){return this.getImagePoint(t)[1]}getImagePointZ(t){return this.getImagePoint(t)[2]}getImagePoint(t){if("string"!=typeof t&&"number"!=typeof t)throw new TypeError("expected string or number");return qa.get(this).GetImagePoint(t)}getPolyPointCount(){return qa.get(this).GetCollisionPolyPointCount()}getPolyPointX(t){return fa.RequireFiniteNumber(t),qa.get(this).GetCollisionPolyPoint(t)[0]}getPolyPointY(t){return fa.RequireFiniteNumber(t),qa.get(this).GetCollisionPolyPoint(t)[1]}getPolyPoint(t){return fa.RequireFiniteNumber(t),qa.get(this).GetCollisionPolyPoint(t)}stopAnimation(){qa.get(this).SetAnimationPlaying(!1)}startAnimation(t="current-frame"){fa.RequireString(t);const e=ra.get(t);if(void 0===e)throw new Error("invalid mode");qa.get(this)._StartAnim(e)}setAnimation(t,e="beginning"){fa.RequireString(t),fa.RequireString(e);const n=ra.get(e);if(void 0===n)throw new Error("invalid mode");const i=qa.get(this);if(!i.GetObjectClass().GetAnimationByName(t))throw new Error(`animation name "${t}" does not exist`);i._SetAnim(t,n)}getAnimation(t){fa.RequireString(t);const e=qa.get(this).GetObjectClass().GetAnimationByName(t);return e?e.GetIAnimation():null}get animation(){return qa.get(this)._GetCurrentAnimation().GetIAnimation()}get animationName(){return qa.get(this)._GetCurrentAnimationName()}set animationFrame(t){fa.RequireFiniteNumber(t),qa.get(this)._SetAnimFrame(t)}get animationFrame(){return qa.get(this)._GetAnimFrame()}set animationFrameTag(t){fa.RequireString(t),qa.get(this)._SetAnimFrame(t)}get animationFrameTag(){return qa.get(this)._GetAnimFrameTag()}set animationSpeed(t){fa.RequireFiniteNumber(t),qa.get(this)._SetAnimSpeed(t)}get animationSpeed(){return qa.get(this)._GetAnimSpeed()}set animationRepeatToFrame(t){fa.RequireFiniteNumber(t),qa.get(this)._SetAnimRepeatToFrame(t)}get animationRepeatToFrame(){return qa.get(this)._GetAnimRepeatToFrame()}get imageWidth(){return qa.get(this).GetCurrentImageInfo().GetWidth()}get imageHeight(){return qa.get(this).GetCurrentImageInfo().GetHeight()}getImageSize(){const t=qa.get(this).GetCurrentImageInfo();return[t.GetWidth(),t.GetHeight()]}async replaceCurrentAnimationFrame(t){fa.RequireInstanceOf(t,Blob);const e=qa.get(this),n=e.GetRuntime(),i=e.GetCurrentImageInfo(),r=ea.New(ea.ImageInfo);if(r.LoadDynamicBlobAsset(n,t),await r.LoadStaticTexture(n.GetRenderer(),{sampling:n.GetSampling()}),e.WasReleased())r.Release();else{i.ReplaceWith(r);const a=e.GetSdkType();a._UpdateAllCurrentTexture(),a.GetObjectClass().Dispatcher().dispatchEvent(new ea.Event("animationframeimagechange")),n.UpdateRender()}}setSolidCollisionFilter(t,e){fa.RequireString(e),qa.get(this).GetWorldInfo().SetSolidCollisionFilter(!!t,e)}}}{const Vb=self.C3;Vb.Plugins.Sprite.Cnds={IsAnimPlaying(t){return Vb.equalsNoCase(this._GetCurrentAnimationName(),t)},CompareFrame(t,e){return Vb.compare(this._currentFrameIndex,t,e)},CompareFrameTag(t,e){if("string"!=typeof e)return!1;const n=this._currentAnimationFrame.GetTag();return Vb.compare(n.toLowerCase(),t,e.toLowerCase())},CompareAnimSpeed(t,e){return Vb.compare(this._GetAnimSpeed(),t,e)},OnAnimFinished(t){return Vb.equalsNoCase(this._animTriggerName,t)},OnAnyAnimFinished(){return!0},OnFrameChanged(){return!0},IsMirrored(){return this.GetWorldInfo().GetWidth()<0},IsFlipped(){return this.GetWorldInfo().GetHeight()<0},OnURLLoaded(){return!0},OnURLFailed(){return!0},IsCollisionEnabled(){return this.GetWorldInfo().IsCollisionEnabled()}}}{const d1=self.C3;d1.Plugins.Sprite.Acts={Spawn(t,e,n,i,r){if(t&&e){const[a,s]=this.GetImagePoint(n),o=this._runtime.CreateInstance(t,e,a,s,i,r);if(o){if(i&&e.SortAndAddInstancesByZIndex(o),t.GetPlugin().IsRotatable()){const h=o.GetWorldInfo();h.SetAngle(this.GetWorldInfo().GetAngle()),h.SetBboxChanged()}const m=this._runtime.GetEventSheetManager();m.BlockFlushingInstances(!0),o._TriggerOnCreatedOnSelfAndRelated(),m.BlockFlushingInstances(!1),t!==this._runtime.GetCurrentAction().GetObjectClass()&&this._sdkType._SpawnPickInstance(t,o,i)}}},StopAnim(){this.SetAnimationPlaying(!1)},StartAnim(t){this._StartAnim(t)},SetAnim(t,e){this._SetAnim(t,e)},SetAnimFrame(t){this._SetAnimFrame(t)},SetAnimSpeed(t){this._SetAnimSpeed(t)},SetAnimRepeatToFrame(t){this._SetAnimRepeatToFrame(t)},AddRemoveAnimation(e,t){try{0===e?this.GetSdkType()._AddAnimation(t):this.GetSdkType()._RemoveAnimation(t)}catch(t){console.error(`[Construct] Error ${0===e?"adding":"removing"} animation: `,t)}},AddRemoveAnimationFrame(e,t,n){try{0===e?this.GetSdkType()._AddAnimationFrame(t,n):this.GetSdkType()._RemoveAnimationFrame(t,n)}catch(t){console.error(`[Construct] Error ${0===e?"adding":"removing"} animation frame: `,t)}},SetMirrored(t){const e=this.GetWorldInfo(),n=e.GetWidth(),i=Math.abs(n)*(0===t?-1:1);n!==i&&(e.SetWidth(i),e.SetBboxChanged())},SetFlipped(t){const e=this.GetWorldInfo(),n=e.GetHeight(),i=Math.abs(n)*(0===t?-1:1);n!==i&&(e.SetHeight(i),e.SetBboxChanged())},SetScale(t){const e=this._currentAnimationFrame,n=e.GetImageInfo(),i=this.GetWorldInfo(),r=i.GetWidth()<0?-1:1,a=i.GetHeight()<0?-1:1,s=n.GetWidth()*t*r,o=n.GetHeight()*t*a;i.GetWidth()===s&&i.GetHeight()===o||(i.SetSize(s,o),i.SetBboxChanged())},async LoadURL(t,e,n){const i=this._currentAnimationFrame,r=i.GetImageInfo(),a=this.GetWorldInfo(),s=this._runtime,o=this._sdkType;if(r.GetURL()===t)0===e&&(a.SetSize(r.GetWidth(),r.GetHeight()),a.SetBboxChanged()),this.Trigger(d1.Plugins.Sprite.Cnds.OnURLLoaded);else{const m=d1.New(d1.ImageInfo);try{if(await m.LoadDynamicAsset(s,t),!m.IsLoaded())throw new Error("image failed to load");if(this.WasReleased())return void m.Release();await m.LoadStaticTexture(s.GetRenderer(),{sampling:s.GetSampling()})}catch(t){return console.error("Load image from URL failed: ",t),void(this.WasReleased()||this.Trigger(d1.Plugins.Sprite.Cnds.OnURLFailed))}this.WasReleased()?m.Release():(r.ReplaceWith(m),o._UpdateAllCurrentTexture(),o.GetObjectClass().Dispatcher().dispatchEvent(new d1.Event("animationframeimagechange")),s.UpdateRender(),0===e&&(a.SetSize(r.GetWidth(),r.GetHeight()),a.SetBboxChanged()),await this.TriggerAsync(d1.Plugins.Sprite.Cnds.OnURLLoaded))}},SetCollisions(t){this.GetWorldInfo().SetCollisionEnabled(t)},SetSolidCollisionFilter(t,e){this.GetWorldInfo().SetSolidCollisionFilter(0===t,e)},SetEffect(t){this.GetWorldInfo().SetBlendMode(t),this._runtime.UpdateRender()}}}{const dc=self.C3;dc.Plugins.Sprite.Exps={AnimationFrame(){return this._GetAnimFrame()},AnimationFrameTag(){return this._GetAnimFrameTag()},AnimationFrameCount(){return this._currentAnimation.GetFrameCount()},AnimationName(){return this._currentAnimation.GetName()},AnimationSpeed(){return this._GetAnimSpeed()},OriginalAnimationSpeed(){return this._currentAnimation.GetSpeed()},ImagePointX(t){return this.GetImagePoint(t)[0]},ImagePointY(t){return this.GetImagePoint(t)[1]},ImagePointZ(t){return this.GetImagePoint(t)[2]},ImagePointCount(){return this.GetImagePointCount()},ImageWidth(){return this.GetCurrentImageInfo().GetWidth()},ImageHeight(){return this.GetCurrentImageInfo().GetHeight()},PolyPointXAt(t){return this.GetCollisionPolyPoint(t)[0]},PolyPointYAt(t){return this.GetCollisionPolyPoint(t)[1]},PolyPointCount(){return this.GetCollisionPolyPointCount()}}}
-}
-
 // scripts/plugins/TiledBg/c3runtime/runtime.js
 {
 {const a=self.C3;a.Plugins.TiledBg=class extends a.SDKPluginBase{constructor(e){super(e)}Release(){super.Release()}}}{const d=self.C3;function WrapModeToStr(e){switch(e){case 0:return"clamp-to-edge";case 1:return"repeat";case 2:return"mirror-repeat"}return"repeat"}d.Plugins.TiledBg.Type=class extends d.SDKTypeBase{constructor(e,t){super(e),this._wrapX="repeat",this._wrapY="repeat",t&&(this._wrapX=WrapModeToStr(t[0]),this._wrapY=WrapModeToStr(t[1]))}Release(){super.Release()}OnCreate(){this.GetImageInfo().LoadAsset(this._runtime)}LoadTextures(e){return this.GetImageInfo().LoadStaticTexture(e,{sampling:this._runtime.GetSampling(),wrapX:this._wrapX,wrapY:this._wrapY})}ReleaseTextures(){this.GetImageInfo().ReleaseTexture()}GetWrapModeX(){return this._wrapX}GetWrapModeY(){return this._wrapY}}}{const j=self.C3,k=self.C3X,l=0,m=1,n=4,o=5,p=6,q=7,r=8,s=9,t=10,u=11,v=12,w=13,x=14,y=j.New(j.Rect),z=j.New(j.Quad),A=j.New(j.Rect),B=j.New(j.Quad),C=(j.Plugins.TiledBg.Instance=class extends j.SDKWorldInstanceBase{constructor(e,i){super(e),this._imageOffsetX=0,this._imageOffsetY=0,this._imageScaleX=1,this._imageScaleY=1,this._imageAngle=0,this._enableTileRandomization=!1,this._tileXRandom=0,this._tileYRandom=0,this._tileAngleRandom=0,this._tileBlendMarginX=0,this._tileBlendMarginY=0,this._ownImageInfo=null,i&&(this.GetWorldInfo().SetVisible(!!i[l]),this._imageOffsetX=i[n],this._imageOffsetY=i[o],this._imageScaleX=i[p],this._imageScaleY=i[q],this._imageAngle=j.toRadians(i[r]),this._enableTileRandomization=!!i[s],this._tileXRandom=i[t],this._tileYRandom=i[u],this._tileAngleRandom=i[v],this._tileBlendMarginX=i[w],this._tileBlendMarginY=i[x])}Release(){this._ReleaseOwnImage(),super.Release()}_ReleaseOwnImage(){this._ownImageInfo&&(this._ownImageInfo.Release(),this._ownImageInfo=null)}CalculateTextureCoordsFor3DFace(e,t,i){const a=this.GetCurrentImageInfo(),n=a.GetWidth(),s=a.GetHeight(),l=this._imageOffsetX/n,r=this._imageOffsetY/s,g=this._imageAngle;A.set(0,0,e/(n*this._imageScaleX),t/(s*this._imageScaleY)),A.offset(-l,-r),0===g?i.setFromRect(A):i.setFromRotatedRect(A,-g)}SetTilingShaderProgram(e,t=!0){if(this._enableTileRandomization){const i=this.GetCurrentImageInfo();e.SetTileRandomizationMode(),e.SetTileRandomizationInfo(i.GetWidth()*this._imageScaleX,i.GetHeight()*this._imageScaleY,this._tileXRandom,this._tileYRandom,this._tileAngleRandom,this._tileBlendMarginX,this._tileBlendMarginY)}else t&&e.SetTextureFillMode()}Draw(e){const t=this.GetCurrentImageInfo(),i=t.GetTexture();if(null!==i){this.SetTilingShaderProgram(e),e.SetTexture(i);const a=t.GetWidth(),n=t.GetHeight(),s=this._imageOffsetX/a,l=this._imageOffsetY/n,r=this.GetWorldInfo();A.set(0,0,r.GetWidth()/(a*this._imageScaleX),r.GetHeight()/(n*this._imageScaleY)),A.offset(-s,-l),r.HasMesh()?this._DrawMesh(r,e):this._DrawStandard(r,e)}}_DrawStandard(e,t){let i=e.GetBoundingQuad();this._runtime.IsPixelRoundingEnabled()&&(i=e.PixelRoundQuad(i)),0===this._imageAngle?t.Quad3(i,A):(B.setFromRotatedRect(A,-this._imageAngle),t.Quad4(i,B))}_DrawMesh(i,e){const a=i.GetTransformedMesh();if(i.IsMeshChanged()){i.CalculateBbox(y,z,!1);let e=z,t=(this._runtime.IsPixelRoundingEnabled()&&(e=i.PixelRoundQuad(e)),A);0!==this._imageAngle&&(B.setFromRotatedRect(A,-this._imageAngle),t=B),a.CalculateTransformedMesh(i.GetSourceMesh(),e,t),i.SetMeshChanged(!1)}a.Draw(e)}GetCurrentImageInfo(){return this._ownImageInfo||this._objectClass.GetImageInfo()}IsOriginalSizeKnown(){return!0}GetTexture(){return this.GetCurrentImageInfo().GetTexture()}_SetMeshChanged(){this.GetWorldInfo().SetMeshChanged(!0)}_SetImageOffsetX(e){this._imageOffsetX!==e&&(this._imageOffsetX=e,this._runtime.UpdateRender(),this._SetMeshChanged())}_GetImageOffsetX(){return this._imageOffsetX}_SetImageOffsetY(e){this._imageOffsetY!==e&&(this._imageOffsetY=e,this._runtime.UpdateRender(),this._SetMeshChanged())}_GetImageOffsetY(){return this._imageOffsetY}_SetImageScaleX(e){this._imageScaleX!==e&&(this._imageScaleX=e,this._runtime.UpdateRender(),this._SetMeshChanged())}_GetImageScaleX(){return this._imageScaleX}_SetImageScaleY(e){this._imageScaleY!==e&&(this._imageScaleY=e,this._runtime.UpdateRender(),this._SetMeshChanged())}_GetImageScaleY(){return this._imageScaleY}_SetImageAngle(e){this._imageAngle!==e&&(this._imageAngle=e,this._runtime.UpdateRender(),this._SetMeshChanged())}_GetImageAngle(){return this._imageAngle}_SetTileRandomizationEnabled(e){this._enableTileRandomization!==(e=!!e)&&(this._enableTileRandomization=e,this._runtime.UpdateRender())}_IsTileRandomizationEnabled(){return this._enableTileRandomization}_SetTileXRandom(e){this._tileXRandom!==e&&(this._tileXRandom=e,this._IsTileRandomizationEnabled())&&this._runtime.UpdateRender()}_GetTileXRandom(){return this._tileXRandom}_SetTileYRandom(e){this._tileYRandom!==e&&(this._tileYRandom=e,this._IsTileRandomizationEnabled())&&this._runtime.UpdateRender()}_GetTileYRandom(){return this._tileYRandom}_SetTileAngleRandom(e){this._tileAngleRandom!==e&&(this._tileAngleRandom=e,this._IsTileRandomizationEnabled())&&this._runtime.UpdateRender()}_GetTileAngleRandom(){return this._tileAngleRandom}_SetTileBlendMarginX(e){this._tileBlendMarginX!==e&&(this._tileBlendMarginX=e,this._IsTileRandomizationEnabled())&&this._runtime.UpdateRender()}_GetTileBlendMarginX(){return this._tileBlendMarginX}_SetTileBlendMarginY(e){this._tileBlendMarginY!==e&&(this._tileBlendMarginY=e,this._IsTileRandomizationEnabled())&&this._runtime.UpdateRender()}_GetTileBlendMarginY(){return this._tileBlendMarginY}SaveToJson(){const e={};return 0!==this._imageOffsetX&&(e["iox"]=this._imageOffsetX),0!==this._imageOffsetY&&(e["ioy"]=this._imageOffsetY),1!==this._imageScaleX&&(e["isx"]=this._imageScaleX),1!==this._imageScaleY&&(e["isy"]=this._imageScaleY),0!==this._imageAngle&&(e["ia"]=this._imageAngle),this._enableTileRandomization&&(e["tr"]=!0),1!==this._tileXRandom&&(e["trx"]=this._tileXRandom),1!==this._tileYRandom&&(e["try"]=this._tileYRandom),1!==this._tileAngleRandom&&(e["tra"]=this._tileAngleRandom),.1!==this._tileBlendMarginX&&(e["trbmx"]=this._tileBlendMarginX),.1!==this._tileBlendMarginY&&(e["trbmy"]=this._tileBlendMarginY),e}LoadFromJson(e){this._imageOffsetX=e["iox"]||0,this._imageOffsetY=e["ioy"]||0,this._imageScaleX=e.hasOwnProperty("isx")?e["isx"]:1,this._imageScaleY=e.hasOwnProperty("isy")?e["isy"]:1,this._imageAngle=e["ia"]||0,this._enableTileRandomization=!!e["tr"],this._tileXRandom=e.hasOwnProperty("trx")?e["trx"]:1,this._tileYRandom=e.hasOwnProperty("try")?e["try"]:1,this._tileAngleRandom=e.hasOwnProperty("tra")?e["tra"]:1,this._tileBlendMarginX=e.hasOwnProperty("trbmx")?e["trbmx"]:.1,this._tileBlendMarginY=e.hasOwnProperty("trbmy")?e["trbmy"]:.1}GetDebuggerProperties(){const e="plugins.tiledbg.properties";return[{title:e+".image-transform.name",properties:[{name:e+".image-offset-x.name",value:this._GetImageOffsetX(),onedit:e=>this._SetImageOffsetX(e)},{name:e+".image-offset-y.name",value:this._GetImageOffsetY(),onedit:e=>this._SetImageOffsetY(e)},{name:e+".image-scale-x.name",value:100*this._GetImageScaleX(),onedit:e=>this._SetImageScaleX(e/100)},{name:e+".image-scale-y.name",value:100*this._GetImageScaleY(),onedit:e=>this._SetImageScaleY(e/100)},{name:e+".image-angle.name",value:j.toDegrees(this._GetImageAngle()),onedit:e=>this._SetImageAngle(j.toRadians(e))}]},{title:e+".tile-randomization.name",properties:[{name:e+".enable-tile-randomization.name",value:this._IsTileRandomizationEnabled(),onedit:e=>this._SetTileRandomizationEnabled(e)},{name:e+".x-random.name",value:100*this._GetTileXRandom(),onedit:e=>this._SetTileXRandom(e/100)},{name:e+".y-random.name",value:100*this._GetTileYRandom(),onedit:e=>this._SetTileYRandom(e/100)},{name:e+".angle-random.name",value:100*this._GetTileAngleRandom(),onedit:e=>this._SetTileAngleRandom(e/100)},{name:e+".blend-margin-x.name",value:100*this._GetTileBlendMarginX(),onedit:e=>this._SetTileBlendMarginX(e/100)},{name:e+".blend-margin-y.name",value:100*this._GetTileBlendMarginY(),onedit:e=>this._SetTileBlendMarginY(e/100)}]}]}GetPropertyValueByIndex(e){switch(e){case n:return this._GetImageOffsetX();case o:return this._GetImageOffsetY();case p:return this._GetImageScaleX();case q:return this._GetImageScaleY();case r:return this._GetImageAngle();case s:return this._IsTileRandomizationEnabled();case t:return this._GetTileXRandom();case u:return this._GetTileYRandom();case v:return this._GetTileAngleRandom();case w:return this._GetTileBlendMarginX();case x:return this._GetTileBlendMarginY()}}SetPropertyValueByIndex(e,i){switch(e){case n:this._SetImageOffsetX(i);break;case o:this._SetImageOffsetY(i);break;case p:this._SetImageScaleX(i);break;case q:this._SetImageScaleY(i);break;case r:this._SetImageAngle(i);break;case s:this._SetTileRandomizationEnabled(!!i);break;case t:this._SetTileXRandom(i);break;case u:this._SetTileYRandom(i);break;case v:this._SetTileAngleRandom(i);break;case w:this._SetTileBlendMarginX(i);break;case x:this._SetTileBlendMarginY(i)}}GetScriptInterfaceClass(){return self.ITiledBackgroundInstance}},new WeakMap);self.ITiledBackgroundInstance=class extends self.IWorldInstance{constructor(){super(),C.set(this,self.IInstance._GetInitInst().GetSdkInstance())}set imageOffsetX(e){k.RequireFiniteNumber(e),C.get(this)._SetImageOffsetX(e)}get imageOffsetX(){return C.get(this)._GetImageOffsetX()}set imageOffsetY(e){k.RequireFiniteNumber(e),C.get(this)._SetImageOffsetY(e)}get imageOffsetY(){return C.get(this)._GetImageOffsetY()}setImageOffset(e,t){k.RequireFiniteNumber(e),k.RequireFiniteNumber(t);const i=C.get(this);i._SetImageOffsetX(e),i._SetImageOffsetY(t)}getImageOffset(){const e=C.get(this);return[e._GetImageOffsetX(),e._GetImageOffsetY()]}set imageScaleX(e){k.RequireFiniteNumber(e),C.get(this)._SetImageScaleX(e)}get imageScaleX(){return C.get(this)._GetImageScaleX()}set imageScaleY(e){k.RequireFiniteNumber(e),C.get(this)._SetImageScaleY(e)}get imageScaleY(){return C.get(this)._GetImageScaleY()}setImageScale(e,t){k.RequireFiniteNumber(e),k.RequireFiniteNumber(t);const i=C.get(this);i._SetImageScaleX(e),i._SetImageScaleY(t)}getImageScale(){const e=C.get(this);return[e._GetImageScaleX(),e._GetImageScaleY()]}set imageAngle(e){k.RequireFiniteNumber(e),C.get(this)._SetImageAngle(e)}get imageAngle(){return C.get(this)._GetImageAngle()}set imageAngleDegrees(e){k.RequireFiniteNumber(e),C.get(this)._SetImageAngle(j.toRadians(e))}get imageAngleDegrees(){return j.toDegrees(C.get(this)._GetImageAngle())}get imageWidth(){return C.get(this).GetCurrentImageInfo().GetWidth()}get imageHeight(){return C.get(this).GetCurrentImageInfo().GetHeight()}getImageSize(){const e=C.get(this).GetCurrentImageInfo();return[e.GetWidth(),e.GetHeight()]}set enableTileRandomization(e){C.get(this)._SetTileRandomizationEnabled(!!e)}get enableTileRandomization(){return C.get(this)._IsTileRandomizationEnabled()}set tileXRandom(e){k.RequireFiniteNumber(e),C.get(this)._SetTileXRandom(e)}get tileXRandom(){return C.get(this)._GetTileXRandom()}set tileYRandom(e){k.RequireFiniteNumber(e),C.get(this)._SetTileYRandom(e)}get tileYRandom(){return C.get(this)._GetTileYRandom()}setTileRandom(e,t){k.RequireFiniteNumber(e),k.RequireFiniteNumber(t);const i=C.get(this);i._SetTileXRandom(e),i._SetTileYRandom(t)}getTileRandom(){const e=C.get(this);return[e._GetTileXRandom(),e._GetTileYRandom()]}set tileAngleRandom(e){k.RequireFiniteNumber(e),C.get(this)._SetTileAngleRandom(e)}get tileAngleRandom(){return C.get(this)._GetTileAngleRandom()}set tileBlendMarginX(e){k.RequireFiniteNumber(e),C.get(this)._SetTileBlendMarginX(e)}get tileBlendMarginX(){return C.get(this)._GetTileBlendMarginX()}set tileBlendMarginY(e){k.RequireFiniteNumber(e),C.get(this)._SetTileBlendMarginY(e)}get tileBlendMarginY(){return C.get(this)._GetTileBlendMarginY()}setTileBlendMargin(e,t){k.RequireFiniteNumber(e),k.RequireFiniteNumber(t);const i=C.get(this);i._SetTileBlendMarginX(e),i._SetTileBlendMarginY(t)}getTileBlendMargin(){const e=C.get(this);return[e._GetTileBlendMarginX(),e._GetTileBlendMarginY()]}async replaceImage(e){k.RequireInstanceOf(e,Blob);const t=C.get(this),i=t.GetRuntime(),a=j.New(j.ImageInfo);a.LoadDynamicBlobAsset(i,e),await a.LoadStaticTexture(i.GetRenderer(),{sampling:i.GetSampling(),wrapX:t.GetSdkType().GetWrapModeX(),wrapY:t.GetSdkType().GetWrapModeY()}),t.WasReleased()?a.Release():(t._ReleaseOwnImage(),t._ownImageInfo=a,i.UpdateRender())}}}{const o0=self.C3;o0.Plugins.TiledBg.Cnds={OnURLLoaded(){return!0},OnURLFailed(){return!0},IsTileRandomizationEnabled(){return this._IsTileRandomizationEnabled()}}}{const p0=self.C3;p0.Plugins.TiledBg.Acts={SetImageOffsetX(e){this._SetImageOffsetX(e)},SetImageOffsetY(e){this._SetImageOffsetY(e)},SetImageScaleX(e){this._SetImageScaleX(e/100)},SetImageScaleY(e){this._SetImageScaleY(e/100)},SetImageAngle(e){this._SetImageAngle(p0.toRadians(e))},SetTileRandomizationEnabled(e){this._SetTileRandomizationEnabled(e)},SetTilePosRandom(e,t){this._SetTileXRandom(e/100),this._SetTileYRandom(t/100)},SetTileAngleRandom(e){this._SetTileAngleRandom(e/100)},SetTileBlendMargin(e,t){this._SetTileBlendMarginX(e/100),this._SetTileBlendMarginY(t/100)},SetEffect(e){this.GetWorldInfo().SetBlendMode(e),this._runtime.UpdateRender()},async LoadURL(e,t){if(!this._ownImageInfo||this._ownImageInfo.GetURL()!==e){const i=this._runtime,a=p0.New(p0.ImageInfo);try{if(await a.LoadDynamicAsset(i,e),!a.IsLoaded())throw new Error("image failed to load");if(this.WasReleased())return a.Release(),null;const n=await a.LoadStaticTexture(i.GetRenderer(),{sampling:i.GetSampling(),wrapX:this.GetSdkType().GetWrapModeX(),wrapY:this.GetSdkType().GetWrapModeY()});if(!n)return}catch(e){return console.error("Load image from URL failed: ",e),void(this.WasReleased()||this.Trigger(p0.Plugins.TiledBg.Cnds.OnURLFailed))}this.WasReleased()?a.Release():(this._ReleaseOwnImage(),this._ownImageInfo=a,i.UpdateRender(),await this.TriggerAsync(p0.Plugins.TiledBg.Cnds.OnURLLoaded))}}}}{const I0=self.C3;I0.Plugins.TiledBg.Exps={ImageWidth(){return this.GetCurrentImageInfo().GetWidth()},ImageHeight(){return this.GetCurrentImageInfo().GetHeight()},ImageOffsetX(){return this._imageOffsetX},ImageOffsetY(){return this._imageOffsetY},ImageScaleX(){return 100*this._imageScaleX},ImageScaleY(){return 100*this._imageScaleY},ImageAngle(){return I0.toDegrees(this._imageAngle)},TileXRandom(){return 100*this._GetTileXRandom()},TileYRandom(){return 100*this._GetTileYRandom()},TileAngleRandom(){return 100*this._GetTileAngleRandom()},TileBlendMarginX(){return 100*this._GetTileBlendMarginX()},TileBlendMarginY(){return 100*this._GetTileBlendMarginY()}}}
-}
-
-// scripts/plugins/Arr/c3runtime/runtime.js
-{
-{const a=self.C3;a.Plugins.Arr=class extends a.SDKPluginBase{constructor(t){super(t)}Release(){super.Release()}}}{const d=self.C3;d.Plugins.Arr.Type=class extends d.SDKTypeBase{constructor(t){super(t)}Release(){super.Release()}OnCreate(){}}}{const g=self.C3,h=self.C3X,i=self.IInstance;function ResizeArray(e,r,s){if(r<e.length)g.truncateArray(e,r);else if(r>e.length)if("function"==typeof s)for(let t=e.length;t<r;++t)e.push(s());else for(let t=e.length;t<r;++t)e.push(s)}g.Plugins.Arr.Instance=class extends g.SDKInstanceBase{constructor(t,e){super(t),this._cx=10,this._cy=1,this._cz=1,this._arr=null,this._forX=[],this._forY=[],this._forZ=[],this._forDepth=-1,e&&(this._cx=e[0],this._cy=e[1],this._cz=e[2]),this._arr=g.MakeFilledArray(this._cx,()=>g.MakeFilledArray(this._cy,()=>g.MakeFilledArray(this._cz,0)))}Release(){this._arr=null,super.Release()}At(t,e,r){return t=Math.floor(t),e=Math.floor(e),r=Math.floor(r),0<=t&&t<this._cx&&0<=e&&e<this._cy&&0<=r&&r<this._cz?this._arr[t][e][r]:0}Set(t,e,r,s){t=Math.floor(t),e=Math.floor(e),r=Math.floor(r),0<=t&&t<this._cx&&0<=e&&e<this._cy&&0<=r&&r<this._cz&&(this._arr[t][e][r]=s)}SetSize(t,r,s){if(t=Math.floor(t),r=Math.floor(r),s=Math.floor(s),r<0&&(r=0),s<0&&(s=0),this._cx!==(t=t<0?0:t)||this._cy!==r||this._cz!==s){this._cx=t,this._cy=r,this._cz=s;const i=this._arr;ResizeArray(i,t,()=>g.MakeFilledArray(r,()=>g.MakeFilledArray(s,0)));for(let e=0;e<t;++e){ResizeArray(i[e],r,()=>g.MakeFilledArray(s,0));for(let t=0;t<r;++t)ResizeArray(i[e][t],s,0)}}}GetWidth(){return this._cx}GetHeight(){return this._cy}GetDepth(){return this._cz}_ShuffleHelper(t,e,r,s,i){for(;0<e;){const h=Math.floor(this._runtime.Random()*e);if(--e,0===t){const o=this.At(e,s,i),n=this.At(h,s,i);this.Set(e,s,i,n),this.Set(h,s,i,o)}else if(1===t){const l=this.At(r,e,i),c=this.At(r,h,i);this.Set(r,e,i,c),this.Set(r,h,i,l)}else if(2===t){const a=this.At(r,s,e),f=this.At(r,s,h);this.Set(r,s,e,f),this.Set(r,s,h,a)}}}GetDebuggerProperties(){const t="plugins.arr.debugger",e="plugins.arr.properties",r=[{title:t+".array-properties.title",properties:[{name:e+".width.name",value:this._cx,onedit:t=>this.SetSize(t,this._cy,this._cz)},{name:e+".height.name",value:this._cy,onedit:t=>this.SetSize(this._cx,t,this._cz)},{name:e+".depth.name",value:this._cz,onedit:t=>this.SetSize(this._cx,this._cy,t)},{name:e+".elements.name",value:this._cx*this._cy*this._cz}]}],s=[];if(1===this._cy&&1===this._cz)for(let e=0;e<this._cx;++e)s.push({name:"$"+e,value:this._arr[e][0][0],onedit:t=>this._arr[e][0][0]=t});else for(let t=0;t<this._cx;++t)s.push({name:"$"+t,value:this._arr[t].toString()});return s.length&&r.push({title:t+".array-data.title",properties:s}),r}GetAsJsonString(){return JSON.stringify({"c2array":!0,"size":[this._cx,this._cy,this._cz],"data":this._arr})}SaveToJson(){return{"size":[this._cx,this._cy,this._cz],"data":this._arr}}LoadFromJson(t){const e=t["size"];this._cx=e[0],this._cy=e[1],this._cz=e[2],this._arr=t["data"]}_GetForX(){return 0<=this._forDepth&&this._forDepth<this._forX.length?this._forX[this._forDepth]:0}_GetForY(){return 0<=this._forDepth&&this._forDepth<this._forY.length?this._forY[this._forDepth]:0}_GetForZ(){return 0<=this._forDepth&&this._forDepth<this._forZ.length?this._forZ[this._forDepth]:0}GetScriptInterfaceClass(){return self.IArrayInstance}};const j=new WeakMap;self.IArrayInstance=class extends i{constructor(){super(),j.set(this,i._GetInitInst().GetSdkInstance())}get width(){return j.get(this).GetWidth()}get height(){return j.get(this).GetHeight()}get depth(){return j.get(this).GetDepth()}setSize(t,e=1,r=1){h.RequireFiniteNumber(t),h.RequireFiniteNumber(e),h.RequireFiniteNumber(r),j.get(this).SetSize(t,e,r)}getAt(t,e=0,r=0){return h.RequireFiniteNumber(t),h.RequireFiniteNumber(e),h.RequireFiniteNumber(r),j.get(this).At(t,e,r)}setAt(t,e,r=0,s=0){if(h.RequireFiniteNumber(e),h.RequireFiniteNumber(r),h.RequireFiniteNumber(s),"number"!=typeof t&&"string"!=typeof t)throw new TypeError("invalid type");j.get(this).Set(e,r,s,t)}}}{const ma=self.C3;function DoForEachTrigger(t,e,r,s,i,h){t.PushCopySol(r);const o=h.GetObjectClass().GetCurrentSol();o.PickOne(h.GetInstance()),e.Retrigger(s,i),t.PopSol(r)}ma.Plugins.Arr.Cnds={CompareX(t,e,r){return ma.compare(this.At(t,0,0),e,r)},CompareXY(t,e,r,s){return ma.compare(this.At(t,e,0),r,s)},CompareXYZ(t,e,r,s,i){return ma.compare(this.At(t,e,r),s,i)},ArrForEach(t){const e=this._runtime,s=e.GetEventSheetManager(),i=e.GetCurrentEvent(),h=i.GetSolModifiers(),r=e.GetEventStack(),o=r.GetCurrentStackFrame(),n=r.Push(i),l=++this._forDepth,c=this._forX,a=this._forY,f=this._forZ,_=this._cx,u=this._cy,p=this._cz;if(l===this._forX.length?(c.push(0),a.push(0),f.push(0)):(c[l]=0,a[l]=0,f[l]=0),e.SetDebuggingEnabled(!1),0===t)for(let r=0;r<_;++r)for(let e=0;e<u;++e)for(let t=0;t<p;++t)c[l]=r,a[l]=e,f[l]=t,DoForEachTrigger(s,i,h,o,n,this);else if(1===t)for(let e=0;e<_;++e)for(let t=0;t<u;++t)c[l]=e,a[l]=t,DoForEachTrigger(s,i,h,o,n,this);else for(let t=0;t<_;++t)c[l]=t,DoForEachTrigger(s,i,h,o,n,this);return e.SetDebuggingEnabled(!0),this._forDepth--,r.Pop(),!1},CompareCurrent(t,e){return ma.compare(this.At(this._GetForX(),this._GetForY(),this._GetForZ()),t,e)},Contains(s){const t=this._cx,i=this._cy,h=this._cz,o=this._arr;for(let r=0;r<t;++r)for(let e=0;e<i;++e)for(let t=0;t<h;++t)if(o[r][e][t]===s)return!0;return!1},IsEmpty(){return 0===this._cx||0===this._cy||0===this._cz},CompareSize(t,e,r){let s=0;switch(t){case 0:s=this._cx;break;case 1:s=this._cy;break;case 2:s=this._cz}return ma.compare(s,e,r)}}}{const n0=self.C3;function CompareValues(t,e){if("number"==typeof t&&"number"==typeof e)return t-e;{const r=t.toString(),s=e.toString();return r<s?-1:s<r?1:0}}n0.Plugins.Arr.Acts={Clear(s){const t=this._cx,i=this._cy,h=this._cz,o=this._arr;for(let r=0;r<t;++r)for(let e=0;e<i;++e)for(let t=0;t<h;++t)o[r][e][t]=s},SetSize(t,e,r){this.SetSize(t,e,r)},SetX(t,e){this.Set(t,0,0,e)},SetXY(t,e,r){this.Set(t,e,0,r)},SetXYZ(t,e,r,s){this.Set(t,e,r,s)},Push(r,s,t){const i=this._cx,h=this._cy,e=this._cz,o=this._arr;if(0===t){const n=n0.MakeFilledArray(h,()=>n0.MakeFilledArray(e,s));0===r?o.push(n):o.unshift(n),this._cx++}else if(1===t){for(let t=0;t<i;++t){const l=n0.MakeFilledArray(e,s);0===r?o[t].push(l):o[t].unshift(l)}this._cy++}else{for(let e=0;e<i;++e)for(let t=0;t<h;++t)0===r?o[e][t].push(s):o[e][t].unshift(s);this._cz++}},Pop(r,t){const s=this._cx,i=this._cy,e=this._cz,h=this._arr;if(0===t)0!==s&&(0===r?h.pop():h.shift(),this._cx--);else if(1===t){if(0!==i){for(let t=0;t<s;++t)0===r?h[t].pop():h[t].shift();this._cy--}}else if(0!==e){for(let e=0;e<s;++e)for(let t=0;t<i;++t)0===r?h[e][t].pop():h[e][t].shift();this._cz--}},Reverse(t){const r=this._cx,s=this._cy,e=this._cz,i=this._arr;if(0!==r&&0!==s&&0!==e)if(0===t)i.reverse();else if(1===t)for(let t=0;t<r;++t)i[t].reverse();else for(let e=0;e<r;++e)for(let t=0;t<s;++t)i[e][t].reverse()},Sort(t){const r=this._cx,s=this._cy,e=this._cz,i=this._arr;if(0!==r&&0!==s&&0!==e)if(0===t)i.sort((t,e)=>CompareValues(t[0][0],e[0][0]));else if(1===t)for(let t=0;t<r;++t)i[t].sort((t,e)=>CompareValues(t[0],e[0]));else for(let e=0;e<r;++e)for(let t=0;t<s;++t)i[e][t].sort(CompareValues)},Sort2(t){const i=this._cx,h=this._cy,e=this._cz,o=this._arr;if(0!==i&&0!==h&&0!==e)if(0===t)o.sort((e,r)=>{for(let t=0;t<h;++t){const s=CompareValues(e[t][0],r[t][0]);if(0!==s)return s}return 0});else if(1===t)for(let e=0;e<h;++e){const r=[];for(let t=0;t<i;++t)r.push(o[t][e]);r.sort((t,e)=>CompareValues(t[0],e[0]));for(let t=0;t<i;++t)o[t][e]=r[t]}else if(2===t){const s=[];for(let t=0;t<h;++t)s.push(t);s.sort((e,r)=>{for(let t=0;t<i;++t){const s=CompareValues(o[t][e],o[t][r]);if(0!==s)return s}return 0});for(let e=0;e<i;++e){let t=[];for(const n of s)t.push(o[e][n]);o[e]=t}}else if(3===t)for(let t=0;t<i;++t)o[t].sort((t,e)=>CompareValues(t[0],e[0]));else for(let e=0;e<i;++e)for(let t=0;t<h;++t)o[e][t].sort(CompareValues)},Shuffle(r){const s=this._cx,i=this._cy,h=this._cz;if(0!==s&&0!==i&&0!==h)if(0===r)for(let e=0;e<i;++e)for(let t=0;t<h;++t)this._ShuffleHelper(r,s,0,e,t);else if(1===r)for(let e=0;e<s;++e)for(let t=0;t<h;++t)this._ShuffleHelper(r,i,e,0,t);else for(let e=0;e<s;++e)for(let t=0;t<i;++t)this._ShuffleHelper(r,h,e,t,0)},Delete(r,t){if(!((r=Math.floor(r))<0)){const s=this._cx,i=this._cy,e=this._cz,h=this._arr;if(0===t)s<=r||(h.splice(r,1),this._cx--);else if(1===t){if(!(i<=r)){for(let t=0;t<s;++t)h[t].splice(r,1);this._cy--}}else if(!(e<=r)){for(let e=0;e<s;++e)for(let t=0;t<i;++t)h[e][t].splice(r,1);this._cz--}}},Insert(r,s,t){if(!((s=Math.floor(s))<0)){const i=this._cx,h=this._cy,e=this._cz,o=this._arr;if(0===t)i<s||(o.splice(s,0,n0.MakeFilledArray(h,()=>n0.MakeFilledArray(e,r))),this._cx++);else if(1===t){if(!(h<s)){for(let t=0;t<i;++t)o[t].splice(s,0,n0.MakeFilledArray(e,r));this._cy++}}else if(!(s>e)){for(let e=0;e<i;++e)for(let t=0;t<h;++t)o[e][t].splice(s,0,r);this._cz++}}},SplitString(t,e,r){const s=t.split(e);this.SetSize(s.length,1,1);for(let e=0,t=s.length;e<t;++e){let t=s[e];0===r?String(Number(t))===t&&(t=Number(t)):2===r&&(t=Number(t)),this.Set(e,0,0,t)}},JSONLoad(t){let e=null;try{e=JSON.parse(t)}catch(t){return void console.error("[Construct] Failed to parse JSON: ",t)}if(e["c2array"]){const r=e["size"];this._cx=r[0],this._cy=r[1],this._cz=r[2],this._arr=e["data"]}},JSONDownload(t){const e=URL.createObjectURL(new Blob([this.GetAsJsonString()],{type:"application/json"}));this._runtime.InvokeDownload(e,t)}}}{const Q1=self.C3;Q1.Plugins.Arr.Exps={At(t,e,r){return this.At(t,e||0,r||0)},Width(){return this._cx},Height(){return this._cy},Depth(){return this._cz},CurX(){return this._GetForX()},CurY(){return this._GetForY()},CurZ(){return this._GetForZ()},CurValue(){return this.At(this._GetForX(),this._GetForY(),this._GetForZ())},Front(){return this.At(0,0,0)},Back(){return this.At(this._cx-1,0,0)},IndexOf(r){const s=this._arr;for(let t=0,e=this._cx;t<e;++t)if(s[t][0][0]===r)return t;return-1},LastIndexOf(e){const r=this._arr;for(let t=this._cx-1;0<=t;--t)if(r[t][0][0]===e)return t;return-1},JoinString(t){let e=[];for(let t=0;t<this._cx;++t)e.push(this.At(t,0,0));return e.join(t)},AsJSON(){return this.GetAsJsonString()}}}
 }
 
 // scripts/plugins/Tilemap/c3runtime/runtime.js
@@ -1404,21 +1424,6 @@ const C3=self.C3,SpriteFontText=self.SpriteFontText,DEFAULT_SPRITEFONT_OPTS={wid
 // scripts/plugins/Text/c3runtime/runtime.js
 {
 {const a=self.C3;a.Plugins.Text=class extends a.SDKPluginBase{constructor(e){super(e)}Release(){super.Release()}}}{const d=self.C3;d.Plugins.Text.Type=class extends d.SDKTypeBase{constructor(e){super(e)}Release(){super.Release()}OnCreate(){}LoadTextures(e){}ReleaseTextures(){}}}{const h=self.C3,i=self.C3X,j=[0,0,0],k=0,l=1,m=2,n=3,o=4,p=5,q=6,r=7,s=8,t=9,u=10,v=11,w=12,x=13,y=14,z=15,A=["left","center","right"],B=["top","center","bottom"],C=["ltr","rtl"],D=["word","cjk","character"],E=new h.Rect,F=new h.Quad,G=new h.Color,H=h.New(h.Vector2),I=new Map([["b","strong"],["i","em"],["s","s"],["u","u"],["iconoffsety",null]]),J=(h.Plugins.Text.Instance=class extends h.SDKWorldInstanceBase{constructor(e,i){if(super(e),this._text="",this._enableBBcode=!0,this._faceName="Arial",this._ptSize=12,this._lineHeightOffset=0,this._isBold=!1,this._isItalic=!1,this._color=h.New(h.Color),this._horizontalAlign=0,this._verticalAlign=0,this._wrapMode="word",this._textDirection=0,this._resolutionMode="auto",this._fixedScaleFactor=1,this._iconObjectClass=null,this._htmlString="",this._isHtmlStringUpToDate=!1,this._readAloud=!1,this._screenReaderText=null,this._typewriterStartTime=-1,this._typewriterEndTime=-1,this._typewriterLength=0,this._rendererText=h.New(h.Gfx.RendererText,this._runtime.GetRenderer(),{timeout:5}),this._rendererText.ontextureupdate=()=>this._runtime.UpdateRender(),this._animationframeimagechange_handler=()=>this._OnIconObjectClassImageChanged(),this._pendingUpdateIconSet=!1,i){this._text=i[k],this._enableBBcode=!!i[l],this._faceName=i[m],this._ptSize=i[n],this._lineHeightOffset=i[o],this._isBold=!!i[p],this._isItalic=!!i[q],this._horizontalAlign=i[s],this._verticalAlign=i[t],this._wrapMode=D[i[u]],this._textDirection=i[v],this._SetIconObjectClass(this._runtime.GetObjectClassBySID(i[w]));const a=i[r];this._color.setRgb(a[0],a[1],a[2]),this.GetWorldInfo().SetVisible(i[x]),this._readAloud=!!i[z]}this._UpdateTextSettings(),this._UpdateScreenReaderText()}Release(){this._SetIconObjectClass(null),this._CancelTypewriter(),this._screenReaderText&&(this._screenReaderText.Release(),this._screenReaderText=null),this._rendererText.Release(),this._rendererText=null,super.Release()}_UpdateTextSettings(){const e=this._rendererText;e.SetText(this._text),e.SetBBCodeEnabled(this._enableBBcode),this._rendererText.IsBBCodeEnabled()&&this._iconObjectClass?this._rendererText.SetIconSet(this.GetRuntime().GetTextIconSet(this._iconObjectClass)):this._rendererText.SetIconSet(null),e.SetIconSmoothing("nearest"!==this._runtime.GetSampling()),e.SetFontName(this._faceName),e.SetLineHeight(this._lineHeightOffset),e.SetBold(this._isBold),e.SetItalic(this._isItalic),e.SetColor(this._color),e.SetHorizontalAlignment(A[this._horizontalAlign]),e.SetVerticalAlignment(B[this._verticalAlign]),e.SetWordWrapMode(this._wrapMode),e.SetTextDirection(C[this._textDirection])}_UpdateTextSize(){const e=this.GetWorldInfo(),t=(this._rendererText.SetFontSize(this._ptSize),this._rendererText.SetFontSizeScale(e.GetSceneGraphScale()),e.GetLayer());let i;"auto"===this._resolutionMode?i=t.GetResolutionScaleFactorToZ(e.GetTotalZElevation()):"fixed"===this._resolutionMode&&(i=this._fixedScaleFactor),e.HasMesh()&&i!==this._rendererText.GetZoom()&&e.SetMeshChanged(!0),this._rendererText.SetSize(e.GetWidth(),e.GetHeight(),i)}_SetIconObjectClass(e){e&&(e.IsFamily()||e.GetPlugin().constructor!==h.Plugins.Sprite)||e!==this._iconObjectClass&&(this._iconObjectClass&&this._iconObjectClass.Dispatcher().removeEventListener("animationframeimagechange",this._animationframeimagechange_handler),this._iconObjectClass=e,this._iconObjectClass&&this._iconObjectClass.Dispatcher().addEventListener("animationframeimagechange",this._animationframeimagechange_handler),this._UpdateTextSettings(),this._isHtmlStringUpToDate=!1,this._runtime.UpdateRender())}_OnIconObjectClassImageChanged(){this._runtime.DeleteTextIconSet(this._iconObjectClass),this._runtime.UpdateRender(),this._pendingUpdateIconSet=!0}_UpdateScreenReaderText(){if(this._readAloud){let e=this._text;this._enableBBcode&&(e=h.BBString.StripAnyTags(e)),this._screenReaderText?this._screenReaderText.SetText(e):this._screenReaderText=h.New(h.ScreenReaderText,this._runtime,e)}else this._screenReaderText&&(this._screenReaderText.Release(),this._screenReaderText=null)}Draw(e){const t=this.GetWorldInfo(),i=(this._UpdateTextSize(),this._pendingUpdateIconSet&&(this._pendingUpdateIconSet=!1,this._rendererText.IsBBCodeEnabled())&&this._iconObjectClass&&this._rendererText.SetIconSet(this.GetRuntime().GetTextIconSet(this._iconObjectClass)),this._rendererText.GetTexture());if(i){const s=t.GetLayer();if(0===t.GetAngle()&&0===s.GetAngle()&&0===t.GetTotalZElevation()&&!t.HasMesh()&&s.RendersIn2DMode()){const r=t.GetBoundingQuad(),[n,a]=s.LayerToDrawSurface(r.getTlx(),r.getTly()),[o,h]=s.LayerToDrawSurface(r.getBrx(),r.getBry()),_=n-Math.round(n),l=a-Math.round(a),[c,d]=(E.set(n,a,o,h),E.offset(-_,-l),F.setFromRect(E),e.GetRenderTargetSize(e.GetRenderTarget()));this._runtime.GetCanvasManager().SetDeviceTransform(e,c,d),e.SetTexture(i),e.Quad3(F,this._rendererText.GetTexRect()),s._SetTransform(e)}else e.SetTexture(i),t.HasMesh()?this._DrawMesh(t,e):this._DrawStandard(t,e)}}_DrawStandard(e,t){let i=e.GetBoundingQuad();this._runtime.IsPixelRoundingEnabled()&&(i=this._PixelRoundQuad(i)),t.Quad3(i,this._rendererText.GetTexRect())}_DrawMesh(t,e){const i=t.GetTransformedMesh();if(t.IsMeshChanged()){t.CalculateBbox(E,F,!1);let e=F;this._runtime.IsPixelRoundingEnabled()&&(e=this._PixelRoundQuad(e)),i.CalculateTransformedMesh(t.GetSourceMesh(),e,this._rendererText.GetTexRect()),t.SetMeshChanged(!1)}i.Draw(e)}_PixelRoundQuad(e){const t=e.getTlx()-Math.round(e.getTlx()),i=e.getTly()-Math.round(e.getTly());return 0==t&&0==i?e:(F.copy(e),F.offset(-t,-i),F)}GetCurrentSurfaceSize(){const e=this._rendererText.GetTexture();return e?[e.GetWidth(),e.GetHeight()]:[100,100]}GetCurrentTexRect(){return this._rendererText.GetTexRect()}IsCurrentTexRotated(){return!1}SaveToJson(){const e={"t":this._text,"c":this._color.toJSON(),"fn":this._faceName,"ps":this._ptSize};return this._enableBBcode&&(e["bbc"]=this._enableBBcode),0!==this._horizontalAlign&&(e["ha"]=this._horizontalAlign),0!==this._verticalAlign&&(e["va"]=this._verticalAlign),"word"!==this._wrapMode&&(e["wr"]=this._wrapMode),0!==this._lineHeightOffset&&(e["lho"]=this._lineHeightOffset),this._isBold&&(e["b"]=this._isBold),this._isItalic&&(e["i"]=this._isItalic),-1!==this._typewriterEndTime&&(e["tw"]={"st":this._typewriterStartTime,"en":this._typewriterEndTime,"l":this._typewriterLength}),this._iconObjectClass&&(e["ioc"]=this._iconObjectClass.GetSID()),"fixed"===this._resolutionMode&&(e["fs"]=this._fixedScaleFactor),e}LoadFromJson(e){if(this._CancelTypewriter(),this._text=e["t"],this._color.setFromJSON(e["c"]),this._faceName=e["fn"],this._ptSize=e["ps"],this._enableBBcode=!!e.hasOwnProperty("bbc")&&e["bbc"],this._horizontalAlign=e.hasOwnProperty("ha")?e["ha"]:0,this._verticalAlign=e.hasOwnProperty("va")?e["va"]:0,e.hasOwnProperty("wr")){const t=e["wr"];this._wrapMode="boolean"==typeof t?t?"word":"character":t}else this._wrapMode="word";if(this._lineHeightOffset=e.hasOwnProperty("lho")?e["lho"]:0,this._isBold=!!e.hasOwnProperty("b")&&e["b"],this._isItalic=!!e.hasOwnProperty("i")&&e["i"],e.hasOwnProperty("tw")){const i=e["tw"];this._typewriterStartTime=i["st"],this._typewriterEndTime=i["en"],this._typewriterLength=i["l"]}if(e.hasOwnProperty("ioc")){const s=this.GetRuntime().GetObjectClassBySID(e["ioc"]);s&&this._SetIconObjectClass(s)}else this._SetIconObjectClass(null);e.hasOwnProperty("fs")?(this._resolutionMode="fixed",this._fixedScaleFactor=e["fs"]):this._resolutionMode="auto",this._UpdateTextSettings(),this._UpdateScreenReaderText(),this._isHtmlStringUpToDate=!1,-1!==this._typewriterEndTime&&this._StartTicking()}GetPropertyValueByIndex(e){switch(e){case k:return this.GetText();case l:return this._enableBBcode;case m:return this._GetFontFace();case n:return this._GetFontSize();case o:return this._GetLineHeight();case p:return this._IsBold();case q:return this._IsItalic();case r:return j[0]=this._color.getR(),j[1]=this._color.getG(),j[2]=this._color.getB(),j;case s:return this._GetHAlign();case t:return this._GetVAlign();case u:return this._GetWrapMode();case z:return this._IsReadAloud()}}SetPropertyValueByIndex(e,i){switch(e){case k:this._SetText(i);break;case l:this._enableBBcode!==!!i&&(this._enableBBcode=!!i,this._UpdateTextSettings());break;case m:this._SetFontFace(i);break;case n:this._SetFontSize(i);break;case o:this._SetLineHeight(i);break;case p:this._SetBold(i);break;case q:this._SetItalic(i);break;case r:const a=this._color,h=i;a.getR()===h[0]&&a.getG()===h[1]&&a.getB()===h[2]||(this._color.setRgb(h[0],h[1],h[2]),this._UpdateTextSettings());break;case s:this._SetHAlign(i);break;case t:this._SetVAlign(i);break;case u:this._SetWrapMode(i)}}SetPropertyColorOffsetValueByIndex(e,t,i,s){0===t&&0===i&&0===s||e===r&&(this._color.addRgb(t,i,s),this._UpdateTextSettings())}_SetText(e){this._text!==e&&(this._text=e,this._rendererText.SetText(e),this._UpdateScreenReaderText(),this._isHtmlStringUpToDate=!1,this._runtime.UpdateRender())}GetText(){return this._text}_StartTypewriter(e,t){this._UpdateTextSize(),this._SetText(e),this._typewriterStartTime=this._runtime.GetWallTime(),this._typewriterEndTime=this._typewriterStartTime+t/this.GetInstance().GetActiveTimeScale(),this._typewriterLength=this._rendererText.GetLengthInGraphemes(),this._rendererText.SetDrawMaxCharacterCount(0),this._StartTicking()}_CancelTypewriter(){this._typewriterStartTime=-1,this._typewriterEndTime=-1,this._typewriterLength=0,this._rendererText.SetDrawMaxCharacterCount(-1),this._StopTicking()}_FinishTypewriter(){-1!==this._typewriterEndTime&&(this._CancelTypewriter(),this.Trigger(h.Plugins.Text.Cnds.OnTypewriterTextFinished),this._runtime.UpdateRender())}_SetFontFace(e){this._faceName!==e&&(this._faceName=e,this._rendererText.SetFontName(e),this._runtime.UpdateRender())}_GetFontFace(){return this._faceName}_SetBold(e){this._isBold!==(e=!!e)&&(this._isBold=e,this._rendererText.SetBold(e),this._runtime.UpdateRender())}_IsBold(){return this._isBold}_SetItalic(e){this._isItalic!==(e=!!e)&&(this._isItalic=e,this._rendererText.SetItalic(e),this._runtime.UpdateRender())}_IsItalic(){return this._isItalic}_SetFontSize(e){this._ptSize!==e&&(this._ptSize=e,this._runtime.UpdateRender())}_GetFontSize(){return this._ptSize}_SetFontColor(e){this._color.equalsIgnoringAlpha(e)||(this._color.copyRgb(e),this._rendererText.SetColor(this._color),this._runtime.UpdateRender())}_GetFontColor(){return this._color}_SetLineHeight(e){this._lineHeightOffset!==e&&(this._lineHeightOffset=e,this._UpdateTextSettings(),this._runtime.UpdateRender())}_GetLineHeight(){return this._lineHeightOffset}_SetHAlign(e){this._horizontalAlign!==e&&(this._horizontalAlign=e,this._UpdateTextSettings(),this._runtime.UpdateRender())}_GetHAlign(){return this._horizontalAlign}_SetVAlign(e){this._verticalAlign!==e&&(this._verticalAlign=e,this._UpdateTextSettings(),this._runtime.UpdateRender())}_GetVAlign(){return this._verticalAlign}_SetWrapModeByIndex(e){this._SetWrapMode(D[e])}_SetWrapMode(e){this._wrapMode!==e&&(this._wrapMode=e,this._UpdateTextSettings(),this._runtime.UpdateRender())}_GetWrapMode(){return this._wrapMode}_SetTextDirection(e){this._textDirection!==e&&(this._textDirection=e,this._UpdateTextSettings(),this._runtime.UpdateRender())}_GetTextDirection(){return this._textDirection}_SetReadAloud(e){this._readAloud=!!e,this._UpdateScreenReaderText()}_IsReadAloud(){return this._readAloud}_SetResolutionMode(e){this._resolutionMode!==e&&(this._resolutionMode=e,this._runtime.UpdateRender())}_GetResolutionMode(){return this._resolutionMode}_SetFixedScaleFactor(e){this._fixedScaleFactor!==e&&(this._fixedScaleFactor=e,"fixed"===this._resolutionMode)&&this._runtime.UpdateRender()}_GetFixedScaleFactor(){return this._fixedScaleFactor}_GetTextWidth(){return this._UpdateTextSize(),this._rendererText.GetTextWidth()}_GetTextHeight(){return this._UpdateTextSize(),this._rendererText.GetTextHeight()}_GetTagAtPosition(e,t){this._UpdateTextSize();const i=this.GetWorldInfo(),s=(H.set(e-i.GetX(),t-i.GetY()),H.rotate(-i.GetAngle()),H.offset(i.GetWidth()*i.GetOriginX(),i.GetHeight()*i.GetOriginY()),H.divide(i.GetWidth(),i.GetHeight()),H.scale(this._rendererText.GetWidth(),this._rendererText.GetHeight()),this._rendererText.HitTestFragment(H.getX(),H.getY()));if(s){const r=s.GetStyleTag("tag");if(r)return r.param}return""}_HasTagAtPosition(e,t,i){const s=this._GetTagAtPosition(t,i);return s&&h.equalsNoCase(e,s)}_GetTagPosition(e,t){this._UpdateTextSize(),t=Math.floor(t);const i=this._rendererText.FindFragmentWithTag(e,t);if(!i)return null;const s=this.GetWorldInfo(),r=this._rendererText.GetDrawScale(),n=i.GetPosX(),a=i.GetPosY()-(i.GetHeight()-i.GetFontBoundingBoxDescent())*r,o=i.GetWidth()*r/this._rendererText.GetWidth()*s.GetWidth(),h=i.GetHeight()*r/this._rendererText.GetHeight()*s.GetHeight();return H.set(n,a),H.divide(this._rendererText.GetWidth(),this._rendererText.GetHeight()),H.scale(s.GetWidth(),s.GetHeight()),H.offset(-s.GetWidth()*s.GetOriginX(),-s.GetHeight()*s.GetOriginY()),H.rotate(s.GetAngle()),H.offset(s.GetX(),s.GetY()),{x:H.getX(),y:H.getY(),width:o,height:h}}_GetTagCount(e){return this._UpdateTextSize(),this._rendererText.CountFragmentsWithTag(e)}_GetHTMLCloseTag(e){let t=I.get(e);return null===t?"":`</${(t=t||"span")||"span"}>`}_GetHTMLOpenTag(e,t){let i=I.get(e);if(null===i)return"";switch(i=i||"span",e){case"color":return`<${i} style="color: ${t}">`;case"font":return`<${i} style="font-family: '${t}'">`;case"opacity":return`<${i} style="opacity: ${t}%">`;case"size":return`<${i} style="font-size: ${t}pt">`;case"background":return`<${i} style="background-color: ${t}">`;case"hide":return`<${i} style="visibility: hidden">`;case"class":return`<${i} class="${t}">`;case"tag":return`<${i} data-tag="${t}">`;default:return`<${i}>`}}async _UpdateHTMLString(){if(!this._isHtmlStringUpToDate){const e=new h.BBString(this._text,{noEscape:!0}).toFragmentList(),t=new Map;let i='<span class="c3-text"';const s=[],r=(s.push(`font-family: '${this._GetFontFace()}';`),this._IsBold()&&s.push("font-weight: bold;"),this._IsItalic()&&s.push("font-style: italic;"),"character"===this._GetWrapMode()&&s.push("word-break: break-all;"),i+=` style="${s.join(" ")}">`,this._iconObjectClass?this.GetRuntime().GetTextIconSet(this._iconObjectClass):null);if(this._iconObjectClass){const o=h.New(h.PromiseThrottle),_=[],l=new Map;for(const d of e)if(d.IsIcon()){const g=d.GetTextIcon(r);if(g){const u=g.GetSource(),T=u.GetImageInfo().GetImageAsset();l.has(T)||(l.set(T,null),_.push(o.Add(async()=>{const e=await T.LoadToDrawable();l.set(T,e)})))}}await Promise.all(_);const c=[];for(const S of e)if(S.IsIcon()){const p=S.GetTextIcon(r);if(p){const x=p.GetSource(),G=x.GetImageInfo().GetImageAsset();c.push(o.Add(async()=>{const e=await x.GetImageInfo().ExtractImageToBlobURL(l.get(G));t.set(p,e)}))}}await Promise.all(c);for(const m of l.values())m instanceof ImageBitmap&&m["close"]&&m["close"]()}const n=new Map;for(const f of e){const w=f.GetStyleMap();let e=[...n.keys()];e.reverse();for(const I of e)w.has(I)&&w.get(I)===n.get(I)||(n.delete(I),i+=this._GetHTMLCloseTag(I));for(const[R,y]of w)n.has(R)||(n.set(R,y),i+=this._GetHTMLOpenTag(R,y));if(f.IsText()&&(i+=h.ReplaceAll(h.EscapeHTML(f.GetCharacterArray().join("")),"\n","<br>")),f.IsIcon()&&r){const b=f.GetTextIcon(r);if(b){const C=t.get(b);if(C){const s=[];let t="0.2em";const F=w.get("iconoffsety");if(F){let e=F.trim();t=e.endsWith("%")?parseFloat(e)/100+"em":e+"px"}s.push("top: "+t),"nearest"===this._runtime.GetSampling()&&s.push("image-rendering: pixelated"),i+=`<img class="c3-text-icon" data-icon="${f.GetIconParameter()}" width="${b.GetWidth()}" height="${b.GetHeight()}" style="${s.join(";")}" src="${C}">`}}}}const a=[...n.keys()];a.reverse();for(const A of a)i+=this._GetHTMLCloseTag(A);i+="</span>",this._htmlString=i,this._isHtmlStringUpToDate=!0}return this._htmlString}Tick(){const t=this._runtime.GetWallTime();if(t>=this._typewriterEndTime)this._CancelTypewriter(),this.Trigger(h.Plugins.Text.Cnds.OnTypewriterTextFinished),this._runtime.UpdateRender();else{let e=h.relerp(this._typewriterStartTime,this._typewriterEndTime,t,0,this._typewriterLength);(e=Math.floor(e))!==this._rendererText.GetDrawMaxCharacterCount()&&(this._rendererText.SetDrawMaxCharacterCount(e),this._runtime.UpdateRender())}}GetDebuggerProperties(){const e="plugins.text";return[{title:e+".name",properties:[{name:e+".properties.text.name",value:this.GetText(),onedit:e=>this._SetText(e)},{name:e+".properties.font.name",value:this._GetFontFace(),onedit:e=>this._SetFontFace(e)},{name:e+".properties.size.name",value:this._GetFontSize(),onedit:e=>this._SetFontSize(e)},{name:e+".properties.line-height.name",value:this._GetLineHeight(),onedit:e=>this._SetLineHeight(e)},{name:e+".properties.bold.name",value:this._IsBold(),onedit:e=>this._SetBold(e)},{name:e+".properties.italic.name",value:this._IsItalic(),onedit:e=>this._SetItalic(e)}]}]}GetScriptInterfaceClass(){return self.ITextInstance}},new WeakMap),K=new Map([["left",0],["center",1],["right",2]]),L=new Map([["top",0],["center",1],["bottom",2]]),M=["ltr","rtl"],N=new Set(["auto","fixed"]);self.ITextInstance=class extends self.IWorldInstance{constructor(){super(),J.set(this,self.IInstance._GetInitInst().GetSdkInstance())}get text(){return J.get(this).GetText()}set text(e){i.RequireString(e);const t=J.get(this);t._CancelTypewriter(),t._SetText(e)}typewriterText(e,t){i.RequireString(e),i.RequireFiniteNumber(t);const s=J.get(this);s._CancelTypewriter(),s._StartTypewriter(e,t)}typewriterFinish(){J.get(this)._FinishTypewriter()}set fontFace(e){i.RequireString(e),J.get(this)._SetFontFace(e)}get fontFace(){return J.get(this)._GetFontFace()}set isBold(e){J.get(this)._SetBold(e)}get isBold(){return J.get(this)._IsBold()}set isItalic(e){J.get(this)._SetItalic(e)}get isItalic(){return J.get(this)._IsItalic()}set sizePt(e){i.RequireFiniteNumber(e),J.get(this)._SetFontSize(e)}get sizePt(){return J.get(this)._GetFontSize()}set fontColor(e){if(i.RequireArray(e),e.length<3)throw new Error("expected 3 elements");G.setRgb(e[0],e[1],e[2]),J.get(this)._SetFontColor(G)}get fontColor(){const e=J.get(this)._GetFontColor();return[e.getR(),e.getG(),e.getB()]}set lineHeight(e){i.RequireFiniteNumber(e),J.get(this)._SetLineHeight(e)}get lineHeight(){return J.get(this)._GetLineHeight()}set horizontalAlign(e){i.RequireString(e);const t=K.get(e);if(void 0===t)throw new Error("invalid mode");J.get(this)._SetHAlign(t)}get horizontalAlign(){return A[J.get(this)._GetHAlign()]}set verticalAlign(e){i.RequireString(e);const t=L.get(e);if(void 0===t)throw new Error("invalid mode");J.get(this)._SetVAlign(t)}get verticalAlign(){return B[J.get(this)._GetVAlign()]}set wordWrapMode(e){if(!D.includes(e))throw new Error("invalid mode");J.get(this)._SetWrapMode(e)}get wordWrapMode(){return J.get(this)._GetWrapMode()}set textDirection(e){i.RequireString(e);const t=M.indexOf(e);if(-1===t)throw new Error("invalid text direction");J.get(this)._SetTextDirection(t)}get textDirection(){return M[J.get(this)._GetTextDirection()]}set readAloud(e){J.get(this)._SetReadAloud(!!e)}get readAloud(){return J.get(this)._IsReadAloud()}setFixedResolutionMode(e){i.RequireFiniteNumber(e);const t=J.get(this);t._SetResolutionMode("fixed"),t._SetFixedScaleFactor(e)}setAutoResolutionMode(){J.get(this)._SetResolutionMode("auto")}get textWidth(){return J.get(this)._GetTextWidth()}get textHeight(){return J.get(this)._GetTextHeight()}getTextSize(){const e=J.get(this);return[e._GetTextWidth(),e._GetTextHeight()]}hasTagAtPosition(e,t,s){return i.RequireString(e),i.RequireFiniteNumber(t),i.RequireFiniteNumber(s),J.get(this)._HasTagAtPosition(e,t,s)}getTagAtPosition(e,t){return i.RequireFiniteNumber(e),i.RequireFiniteNumber(t),J.get(this)._GetTagAtPosition(e,t)}getTagPositionAndSize(e,t=0){return i.RequireString(e),i.RequireFiniteNumber(t),J.get(this)._GetTagPosition(e,t)}getTagCount(e){return i.RequireString(e),J.get(this)._GetTagCount(e)}changeIconSet(e){const t=J.get(this),i=t.GetRuntime()._UnwrapIObjectClass(e);t._SetIconObjectClass(i)}getAsHtmlString(){return J.get(this)._UpdateHTMLString()}}}{const Tb=self.C3;Tb.Plugins.Text.Cnds={CompareText(e,t){return t?this._text===e:Tb.equalsNoCase(this._text,e)},IsRunningTypewriterText(){return-1!==this._typewriterEndTime},OnTypewriterTextFinished(){return!0},HasTagAtPosition(e,t,i){return this._HasTagAtPosition(e,t,i)}}}{const Zb=self.C3,$b=Zb.New(Zb.Color);Zb.Plugins.Text.Acts={SetText(e){this._CancelTypewriter(),"number"==typeof e&&e<1e9&&(e=Math.round(1e10*e)/1e10),this._SetText(e.toString())},AppendText(e){this._CancelTypewriter(),(e=(e="number"==typeof e&&e<1e9?Math.round(1e10*e)/1e10:e).toString())&&this._SetText(this._text+e)},TypewriterText(e,t){this._CancelTypewriter(),"number"==typeof e&&e<1e9&&(e=Math.round(1e10*e)/1e10),this._StartTypewriter(e.toString(),t)},SetFontFace(e,t){let i=!1,s=!1;switch(t){case 1:i=!0;break;case 2:s=!0;break;case 3:i=!0,s=!0}e===this._faceName&&i===this._isBold&&s===this._isItalic||(this._SetFontFace(e),this._SetBold(i),this._SetItalic(s))},SetFontSize(e){this._SetFontSize(e)},SetFontColor(e){$b.setFromRgbValue(e),$b.clamp(),this._SetFontColor($b)},SetWebFont(e,t){console.warn("[Text] 'Set web font' action is deprecated and no longer has any effect")},SetEffect(e){this.GetWorldInfo().SetBlendMode(e),this._runtime.UpdateRender()},TypewriterFinish(){this._FinishTypewriter()},SetLineHeight(e){this._SetLineHeight(e)},SetHAlign(e){this._SetHAlign(e)},SetVAlign(e){this._SetVAlign(e)},SetWrapping(e){this._SetWrapModeByIndex(e)},SetTextDirection(e){this._SetTextDirection(e)},ChangeIconSet(e){this._SetIconObjectClass(e)},UpdateHTML(){return this._UpdateHTMLString()},SetReadAloud(e){this._SetReadAloud(e)},SetResolutionMode(e,t){this._SetResolutionMode(["auto","fixed"][e]),this._SetFixedScaleFactor(t)}}}{const v1=self.C3;v1.Plugins.Text.Exps={Text(){return this._text},PlainText(){return this._enableBBcode?v1.BBString.StripAnyTags(this._text):this._text},FaceName(){return this._faceName},FaceSize(){return this._ptSize},TextWidth(){return this._GetTextWidth()},TextHeight(){return this._GetTextHeight()},LineHeight(){return this._lineHeightOffset},TagAtPosition(e,t){return this._GetTagAtPosition(e,t)},TagCount(e){return this._GetTagCount(e)},TagX(e,t){const i=this._GetTagPosition(e,t);return i?i.x:0},TagY(e,t){const i=this._GetTagPosition(e,t);return i?i.y:0},TagWidth(e,t){const i=this._GetTagPosition(e,t);return i?i.width:0},TagHeight(e,t){const i=this._GetTagPosition(e,t);return i?i.height:0},AsHTML(){return this._htmlString}}}
-}
-
-// scripts/plugins/SpeechSynthesis/c3runtime/runtime.js
-{
-{const a=self.C3;a.Plugins.SpeechSynthesis=class extends a.SDKPluginBase{constructor(e){super(e)}Release(){super.Release()}}}{const d=self.C3;d.Plugins.SpeechSynthesis.Type=class extends d.SDKTypeBase{constructor(e){super(e)}Release(){super.Release()}OnCreate(){}}}{const g=self.C3,h="speech-synthesis";g.Plugins.SpeechSynthesis.Instance=class extends g.SDKInstanceBase{constructor(e,s){super(e,h),this._isSupported=!1,this._speakingCount=0,this._voices=[],this.AddDOMMessageHandler("speech-ended",()=>this._OnSpeechEnded()),this.AddDOMMessageHandler("speech-error",()=>this._OnSpeechError()),this._runtime.AddLoadPromise(this.PostToDOMAsync("get-voices").then(e=>{this._isSupported=e["isSupported"],this._voices=e["voices"]}))}Release(){super.Release()}_GetVoiceAt(e){return(e=Math.floor(e))<0||e>=this._voices.length?null:this._voices[e]}async _OnSpeechEnded(){this._speakingCount--,await this.TriggerAsync(g.Plugins.SpeechSynthesis.Cnds.OnSpeechEnded)}async _OnSpeechError(){await this.TriggerAsync(g.Plugins.SpeechSynthesis.Cnds.OnSpeechError)}GetDebuggerProperties(){return[{title:"plugins.speechsynthesis.debugger.voices",properties:this._voices.map((e,s)=>({name:"$"+s,value:e["name"]+" ("+e["lang"]+")"}))}]}}}{const p=self.C3;p.Plugins.SpeechSynthesis.Cnds={SupportsSpeechSynthesis(){return this._isSupported},IsSpeaking(){return 0<this._speakingCount},OnSpeechEnded(){return!0},OnSpeechError(){return!0}}}{const q=self.C3;function DbToLinear(e){const s=Math.pow(10,e/20);return q.clamp(s,0,1)}q.Plugins.SpeechSynthesis.Acts={SpeakText(e,s,t,n,i,o){this._isSupported&&(this._speakingCount++,this._PostToDOMMaybeSync("speak-text",{"text":e,"lang":s,"voiceURI":t,"volume":DbToLinear(n),"rate":i,"pitch":o}))},StopSpeaking(){this._isSupported&&(this._speakingCount=0,this.PostToDOM("stop-speaking"))},PauseSpeaking(){this._isSupported&&this.PostToDOM("pause-speaking")},ResumeSpeaking(){this._isSupported&&this.PostToDOM("resume-speaking")}}}{const z=self.C3;z.Plugins.SpeechSynthesis.Exps={VoiceCount(){return this._voices.length},VoiceNameAt(e){const s=this._GetVoiceAt(e);return s?s["name"]:""},VoiceLangAt(e){const s=this._GetVoiceAt(e);return s?s["lang"]:""},VoiceURIAt(e){const s=this._GetVoiceAt(e);return s?s["voiceURI"]:""}}}
-}
-
-// scripts/plugins/PlatformInfo/c3runtime/runtime.js
-{
-{const a=self.C3;a.Plugins.PlatformInfo=class extends a.SDKPluginBase{constructor(e){super(e)}Release(){super.Release()}}}{const d=self.C3;d.Plugins.PlatformInfo.Type=class extends d.SDKTypeBase{constructor(e){super(e)}Release(){super.Release()}OnCreate(){}}}{const g=self.C3,h="platform-info";g.Plugins.PlatformInfo.Instance=class extends g.SDKInstanceBase{constructor(e,t){super(e,h),this._screenWidth=0,this._screenHeight=0,this._windowOuterWidth=0,this._windowOuterHeight=0,this._safeAreaInset=[0,0,0,0],this._supportsWakeLock=!1,this._isWakeLockActive=!1,this.AddDOMMessageHandlers([["window-resize",e=>this._OnWindowResize(e)],["wake-lock-acquired",e=>this._OnWakeLockAcquired(e)],["wake-lock-error",e=>this._OnWakeLockError(e)],["wake-lock-released",e=>this._OnWakeLockReleased(e)]]),navigator.connection&&navigator.connection.addEventListener("change",()=>this._OnNetworkChange()),this._runtime.AddLoadPromise(this.PostToDOMAsync("get-initial-state").then(e=>{this._screenWidth=e["screenWidth"],this._screenHeight=e["screenHeight"],this._windowOuterWidth=e["windowOuterWidth"],this._windowOuterHeight=e["windowOuterHeight"],this._safeAreaInset=e["safeAreaInset"],this._supportsWakeLock=e["supportsWakeLock"]}))}Release(){super.Release()}_OnWindowResize(e){this._windowOuterWidth=e["windowOuterWidth"],this._windowOuterHeight=e["windowOuterHeight"],this._safeAreaInset=e["safeAreaInset"]}async _OnNetworkChange(){await this.TriggerAsync(g.Plugins.PlatformInfo.Cnds.OnNetworkChange)}async _OnWakeLockAcquired(){this._isWakeLockActive=!0,await this.TriggerAsync(g.Plugins.PlatformInfo.Cnds.OnWakeLockAcquired)}async _OnWakeLockError(){this._isWakeLockActive=!1,await this.TriggerAsync(g.Plugins.PlatformInfo.Cnds.OnWakeLockError)}async _OnWakeLockReleased(){this._isWakeLockActive=!1,await this.TriggerAsync(g.Plugins.PlatformInfo.Cnds.OnWakeLockReleased)}}}{const r=self.C3;r.Plugins.PlatformInfo.Cnds={IsOnMobile(){return r.Platform.IsMobile},IsOnWindows(){return"Windows"===r.Platform.OS},IsOnMacOS(){return"macOS"===r.Platform.OS},IsOnLinux(){return"Linux"===r.Platform.OS},IsOnChromeOS(){return"Chrome OS"===r.Platform.OS},IsOnAndroid(){return"Android"===r.Platform.OS},IsOniOS(){return"iOS"===r.Platform.OS},IsWebExport(){const e=this._runtime.GetExportType();return"html5"===e||"scirra-arcade"===e||"preview"===e||"instant-games"===e},IsCordovaExport(){return this._runtime.IsCordova()},IsNWjsExport(){return this._runtime.IsNWjs()},IsWindowsUWPExport(){return"windows-uwp"===this._runtime.GetExportType()},IsWindowsWebView2Export(){return this._runtime.IsWindowsWebView2()},IsMacOSWKWebView2Export(){return"macos-wkwebview"===this._runtime.GetExportType()},IsLinuxCEFExport(){return"linux-cef"===this._runtime.GetExportType()},OnNetworkChange(){return!0},OnWakeLockAcquired(){return!0},OnWakeLockError(){return!0},OnWakeLockReleased(){return!0},IsWakeLockActive(){return this._isWakeLockActive},IsWakeLockSupported(){return this._supportsWakeLock}}}{const t=self.C3;t.Plugins.PlatformInfo.Acts={RequestWakeLock(){this._supportsWakeLock&&this._PostToDOMMaybeSync("request-wake-lock")},ReleaseWakeLock(){this._supportsWakeLock&&(this._isWakeLockActive=!1,this.PostToDOM("release-wake-lock"))}}}{const u=self.C3;u.Plugins.PlatformInfo.Exps={Renderer(){return this._runtime.GetCanvasManager().GetRendererString()},RendererDetail(){return this._runtime.GetCanvasManager().GetRendererDetailString()},DevicePixelRatio(){return this._runtime.GetDevicePixelRatio()},ScreenWidth(){return this._screenWidth},ScreenHeight(){return this._screenHeight},WindowInnerWidth(){return this._runtime.GetCanvasManager().GetLastWidth()},WindowInnerHeight(){return this._runtime.GetCanvasManager().GetLastHeight()},WindowOuterWidth(){return this._windowOuterWidth},WindowOuterHeight(){return this._windowOuterHeight},CanvasCssWidth(){return this._runtime.GetCanvasManager().GetCssWidth()},CanvasCssHeight(){return this._runtime.GetCanvasManager().GetCssHeight()},CanvasDeviceWidth(){return this._runtime.GetCanvasManager().GetDeviceWidth()},CanvasDeviceHeight(){return this._runtime.GetCanvasManager().GetDeviceHeight()},Downlink(){return navigator.connection&&navigator.connection["downlink"]||0},DownlinkMax(){return navigator.connection&&navigator.connection["downlinkMax"]||0},ConnectionType(){return navigator.connection&&navigator.connection["type"]||"unknown"},ConnectionEffectiveType(){return navigator.connection&&navigator.connection["effectiveType"]||"unknown"},ConnectionRTT(){return navigator.connection&&navigator.connection["rtt"]||0},HardwareConcurrency(){return navigator.hardwareConcurrency||0},DeviceMemory(){return navigator.deviceMemory||0},SafeAreaInsetTop(){return this._safeAreaInset[0]},SafeAreaInsetRight(){return this._safeAreaInset[1]},SafeAreaInsetBottom(){return this._safeAreaInset[2]},SafeAreaInsetLeft(){return this._safeAreaInset[3]},FramesPerSecond(){return this._runtime.GetFramesPerSecond()},TicksPerSecond(){return this._runtime.GetTicksPerSecond()}}}
-}
-
-// scripts/plugins/Flowchart/c3runtime/runtime.js
-{
-{const a=self.C3;a.Plugins.Flowchart=class extends a.SDKPluginBase{constructor(t){super(t)}Release(){super.Release()}}}{const d=self.C3;d.Plugins.Flowchart.Type=class extends d.SDKTypeBase{constructor(t){super(t)}Release(){super.Release()}OnCreate(){}}}{const g=self.C3;g.Plugins.Flowchart.Instance=class extends g.SDKInstanceBase{constructor(t,e){super(t),this._forIndexes=[],this._forDepth=-1,this._flowchartStateManager=g.New(g.FlowchartStateManager,this._runtime)}Release(){this._flowchartStateManager.Release(),this._flowchartStateManager=null,g.clearArray(this._forIndexes),this._forIndexes=null,this._forDepth=-1,super.Release()}GetFlowchartStateManager(){return this._flowchartStateManager}SaveToJson(){return this._flowchartStateManager._SaveToJson()}LoadFromJson(t){t&&this._flowchartStateManager._LoadFromJson(t)}_GetForIndex(){return 0<=this._forDepth&&this._forDepth<this._forIndexes.length?this._forIndexes[this._forDepth]:0}}}{const l=self.C3;l.Plugins.Flowchart.Cnds={CompareOutputCount(t,e){const r=this.GetFlowchartStateManager(),a=r.GetCurrentFlowchartState();return!!a&&l.compare(a.GetCurrentNodeOutputCount(),t,e)},CompareOutputName(t,e,r){const a=this.GetFlowchartStateManager(),n=a.GetCurrentFlowchartState();return!!n&&l.compare(n.GetCurrentNodeOutputNameAt(t),e,r)},CompareOutputValue(t,e,r){const a=this.GetFlowchartStateManager(),n=a.GetCurrentFlowchartState();return!!n&&l.compare(n.GetCurrentNodeOutputValueAt(t),e,r)},CompareNodeTag(t,e){const r=this.GetFlowchartStateManager(),a=r.GetCurrentFlowchartState();return!!a&&a.CurrentNodeCompareTags(e,t)},CompareNodeTagCount(t,e){return l.compare(l.Plugins.Flowchart.Exps.NodeTagCount.call(this),t,e)},CompareFlowchartTag(t,e){const r=this.GetFlowchartStateManager(),a=r.GetCurrentFlowchartState();return!!a&&l.compare(a.GetTag(),t,e)},HasOutput(t){const e=this.GetFlowchartStateManager(),r=e.GetCurrentFlowchartState();return!!r&&r.HasOutput(t)},HasFlowchart(t){const e=this.GetFlowchartStateManager();return!!e.GetFlowchartState(t)},OnBeforeFlowchartChange(){return!0},OnFlowchartChange(){return!0},OnBeforeAnyNodeChange(){const t=this.GetFlowchartStateManager(),e=t.GetCurrentFlowchartState();return!!e},OnAnyNodeChange(){const t=this.GetFlowchartStateManager(),e=t.GetCurrentFlowchartState();return!!e},OnBeforeAnyNodeChangeInFlowchart(t){const e=this.GetFlowchartStateManager(),r=e.GetCurrentFlowchartState();return!!r&&r.GetTag()===t},OnAnyNodeChangeInFlowchart(t){const e=this.GetFlowchartStateManager(),r=e.GetCurrentFlowchartState();return!!r&&r.GetTag()===t},OnBeforeTaggedNodeChange(t){const e=this.GetFlowchartStateManager(),r=e.GetCurrentFlowchartState();return!!r&&r.CurrentNodeHasTags(t)},OnTaggedNodeChange(t){const e=this.GetFlowchartStateManager(),r=e.GetCurrentFlowchartState();return!!r&&r.CurrentNodeHasTags(t)},OnBeforeTaggedNodeChangeInFlowchart(t,e){const r=this.GetFlowchartStateManager(),a=r.GetCurrentFlowchartState();return!!a&&a.GetTag()===t&&a.CurrentNodeHasTags(e)},OnTaggedNodeChangeInFlowchart(t,e){const r=this.GetFlowchartStateManager(),a=r.GetCurrentFlowchartState();return!!a&&a.GetTag()===t&&a.CurrentNodeHasTags(e)},IsAtStartNode(){const t=this.GetFlowchartStateManager(),e=t.GetCurrentFlowchartState();if(!e)return!1;const r=e.GetCurrentNode();return!!r&&r.GetIsStart()},IsAtStartNodeInFlowchart(t){const e=this.GetFlowchartStateManager(),r=e.GetCurrentFlowchartState();if(!r)return!1;const a=r.GetCurrentNode();return!!a&&r.GetTag()===t&&a.GetIsStart()},OutputNameMatchRegex(t,e,r){const a=this.GetFlowchartStateManager(),n=a.GetCurrentFlowchartState();return!!n&&this._runtime.GetSystemPlugin().GetRegexMatches(n.GetCurrentNodeOutputNameAt(t),e,r)},OutputValueMatchRegex(t,e,r){const a=this.GetFlowchartStateManager(),n=a.GetCurrentFlowchartState();return!!n&&this._runtime.GetSystemPlugin().GetRegexMatches(n.GetCurrentNodeOutputValueAt(t),e,r)},ForEachOutput(){const t=this.GetFlowchartStateManager(),e=t.GetCurrentFlowchartState();if(e){const r=this._runtime,a=r.GetEventSheetManager(),n=r.GetCurrentEvent(),o=n.GetSolModifiers(),h=r.GetEventStack(),u=h.GetCurrentStackFrame(),s=h.Push(n),l=a.GetLoopStack(),c=l.Push(),w=++this._forDepth,F=this._forIndexes,g=(w===this._forIndexes.length?F.push(0):F[w]=0,r.SetDebuggingEnabled(!1),e.GetCurrentNodeOutputCount());for(let t=0;t<g;++t){F[w]=t,a.PushCopySol(o),c.SetIndex(t);const G=this.GetObjectClass().GetCurrentSol();G.PickOne(this.GetInstance()),n.Retrigger(u,s),a.PopSol(o)}r.SetDebuggingEnabled(!0),this._forDepth--,h.Pop(),l.Pop()}return!1}}}{const Sa=self.C3;Sa.Plugins.Flowchart.Acts={StartFlowchart(t,e,r,a){const n=this.GetFlowchartStateManager();n.AddFlowchartState(t,e,r,this,a)},StartFlowchartByName(t,e,r,a){const n=this.GetFlowchartStateManager();n.AddFlowchartState(t,e,r,this,a)},SetFlowchart(t){const e=this.GetFlowchartStateManager(),r=e.GetFlowchartState(t);if(!r)return null;e.SetCurrentFlowchartState(r,!0)},EndFlowchart(){const t=this.GetFlowchartStateManager(),e=t.GetCurrentFlowchartState();if(!e)return null;t.RemoveFlowchartState(e)},EndFlowchartByTag(t){const e=this.GetFlowchartStateManager(),r=e.GetFlowchartState(t);if(!r)return null;e.RemoveFlowchartState(r)},ResetFlowchart(){const t=this.GetFlowchartStateManager(),e=t.GetCurrentFlowchartState();if(!e)return null;t.ResetFlowchartState(e)},ResetFlowchartByTag(t){const e=this.GetFlowchartStateManager(),r=e.GetFlowchartState(t);if(!r)return null;e.ResetFlowchartState(r)},GotoNextFlowchartNode(t){const e=this.GetFlowchartStateManager(),r=e.GetCurrentFlowchartState();if(!r)return null;r.GotoNextFlowchartNode(t)},GotoAnyFlowchartNode(t){const e=this.GetFlowchartStateManager(),r=e.GetCurrentFlowchartState();if(!r)return null;r.GotoAnyFlowchartNode(t)},GotoPreviousFlowchartNode(){const t=this.GetFlowchartStateManager(),e=t.GetCurrentFlowchartState();if(!e)return null;e.GotoPreviousFlowchartNode()},GotoParentFlowchartNode(t){const e=this.GetFlowchartStateManager(),r=e.GetCurrentFlowchartState();if(!r)return null;r.GotoParentFlowchartNode(t||0)}}}{const z0=self.C3;z0.Plugins.Flowchart.Exps={FlowchartTag(){const t=this.GetFlowchartStateManager(),e=t.GetCurrentFlowchartState();return e?e.GetTag():""},NodeTag(t){const e=this.GetFlowchartStateManager(),r=e.GetCurrentFlowchartState(t);return r?r.GetCurrentNodeTag():""},NodeTagAt(t){const e=this.GetFlowchartStateManager(),r=e.GetCurrentFlowchartState();return r?r.GetCurrentNodeTags()[t]??"":""},NodeTagCount(t){const e=this.GetFlowchartStateManager(),r=e.GetCurrentFlowchartState(t);return r?r.GetCurrentNodeTags().length:""},OutputCount(t){const e=this.GetFlowchartStateManager(),r=e.GetCurrentFlowchartState();return r?r.GetCurrentNodeOutputCount():0},OutputNameAt(t,e){const r=this.GetFlowchartStateManager(),a=r.GetCurrentFlowchartState(e);return a?a.GetCurrentNodeOutputNameAt(t):""},OutputValue(t,e){const r=this.GetFlowchartStateManager(),a=r.GetCurrentFlowchartState(e);return a?a.GetCurrentNodeOutputValueAt(t):""},ParentCount(t){const e=this.GetFlowchartStateManager(),r=e.GetCurrentFlowchartState(t);return r?r.GetCurrentNodeParentCount():0},ParentIndex(t,e){const r=this.GetFlowchartStateManager(),a=r.GetCurrentFlowchartState(e);return a?a.GetCurrentNodeParentIndex(t):-1},ParentTag(t,e){const r=this.GetFlowchartStateManager(),a=r.GetCurrentFlowchartState(e);return a?a.GetCurrentNodeParentTag(t):""},ParentTagAt(t,e,r){const a=this.GetFlowchartStateManager(),n=a.GetCurrentFlowchartState(r);return n?n.GetCurrentNodeParentTags(t)[e]??"":""},NodeTagInFlowchart(t){return z0.Plugins.Flowchart.Exps.NodeTag.call(this,t)},NodeTagAtInFlowchart(t,e){const r=this.GetFlowchartStateManager(),a=r.GetCurrentFlowchartState(t);return a?a.GetCurrentNodeTags()[e]??"":""},NodeTagCountInFlowchart(t){return z0.Plugins.Flowchart.Exps.NodeTagCount.call(this,t)},OutputCountInFlowchart(t){return z0.Plugins.Flowchart.Exps.OutputCount.call(this,t)},OutputNameAtInFlowchart(t,e){return z0.Plugins.Flowchart.Exps.OutputNameAt.call(this,t,e)},OutputValueInFlowchart(t,e){return z0.Plugins.Flowchart.Exps.OutputValue.call(this,t,e)},ParentCountInFlowchart(t){return z0.Plugins.Flowchart.Exps.ParentCount.call(this,t)},ParentIndexInFlowchart(t,e){return z0.Plugins.Flowchart.Exps.ParentIndex.call(this,t,e)},ParentTagInFlowchart(t,e){return z0.Plugins.Flowchart.Exps.ParentTag.call(this,t,e)},ParentTagAtInFlowchart(t,e,r){return z0.Plugins.Flowchart.Exps.ParentTagAt.call(this,t,e,r)},CurOutputName(){const t=this.GetFlowchartStateManager(),e=t.GetCurrentFlowchartState();return e?e.GetCurrentNodeOutputNameAt(this._GetForIndex()):""},CurOutputValue(){const t=this.GetFlowchartStateManager(),e=t.GetCurrentFlowchartState();return e?e.GetCurrentNodeOutputValueAt(this._GetForIndex()):""}}}
 }
 
 // scripts/behaviors/Fade/c3runtime/runtime.js
@@ -1661,6 +1666,7 @@ self.C3_ExpressionFuncs = [
 		() => 1.05,
 		() => "Back",
 		() => "Settings",
+		() => "menumusic",
 		p => {
 			const n0 = p._GetNode(0);
 			return () => (384 + (n0.ExpInstVar() * 768));
@@ -1672,7 +1678,6 @@ self.C3_ExpressionFuncs = [
 			const f0 = p._GetNode(0).GetBoundMethod();
 			return () => f0(255, 200, 0);
 		},
-		() => "Debug",
 		() => "Start",
 		() => "Debug Menu Tools",
 		p => {
@@ -1685,6 +1690,7 @@ self.C3_ExpressionFuncs = [
 			const n1 = p._GetNode(1);
 			return () => f0(n1.ExpObject());
 		},
+		() => "Debug",
 		p => {
 			const v0 = p._GetNode(0).GetVar();
 			return () => v0.GetValue();
@@ -1698,6 +1704,7 @@ self.C3_ExpressionFuncs = [
 		() => 1152,
 		() => "End Menu",
 		() => "Menu",
+		() => 2,
 		p => {
 			const f0 = p._GetNode(0).GetBoundMethod();
 			const f1 = p._GetNode(1).GetBoundMethod();
@@ -1718,7 +1725,6 @@ self.C3_ExpressionFuncs = [
 			const v1 = p._GetNode(1).GetVar();
 			return () => ((((f0()) === ("Instruction") ? 1 : 0)) ? ("Level Instruction") : (and("Level", v1.GetValue())));
 		},
-		() => 2,
 		() => 3,
 		() => "Slot",
 		() => "Player",
@@ -1738,6 +1744,8 @@ self.C3_ExpressionFuncs = [
 		() => "Dia",
 		() => "Dialog",
 		() => "Dec",
+		() => "Quest",
+		() => "Transmitter",
 		() => "Mind",
 		() => "Right",
 		() => "Left",
@@ -1769,6 +1777,7 @@ self.C3_ExpressionFuncs = [
 			const f0 = p._GetNode(0).GetBoundMethod();
 			return () => f0(0, 0, 0);
 		},
+		() => "start",
 		p => {
 			const f0 = p._GetNode(0).GetBoundMethod();
 			return () => (f0() * 0.9);
@@ -1794,6 +1803,10 @@ self.C3_ExpressionFuncs = [
 		p => {
 			const f0 = p._GetNode(0).GetBoundMethod();
 			return () => (f0() * 0.09);
+		},
+		p => {
+			const f0 = p._GetNode(0).GetBoundMethod();
+			return () => (f0() - 1);
 		},
 		p => {
 			const n0 = p._GetNode(0);
@@ -1853,6 +1866,30 @@ self.C3_ExpressionFuncs = [
 			const n0 = p._GetNode(0);
 			return () => (n0.ExpObject() * 0.15);
 		},
+		p => {
+			const n0 = p._GetNode(0);
+			const n1 = p._GetNode(1);
+			return () => (n0.ExpObject() + (n1.ExpObject() / 2));
+		},
+		p => {
+			const n0 = p._GetNode(0);
+			const n1 = p._GetNode(1);
+			return () => (n0.ExpObject() + (n1.ExpObject() * 0.25));
+		},
+		p => {
+			const n0 = p._GetNode(0);
+			return () => (n0.ExpObject() + 184);
+		},
+		p => {
+			const n0 = p._GetNode(0);
+			return () => (n0.ExpObject() + 16);
+		},
+		() => 240,
+		p => {
+			const n0 = p._GetNode(0);
+			const n1 = p._GetNode(1);
+			return () => (n0.ExpObject() - (n1.ExpObject() / 2));
+		},
 		() => 0.4,
 		p => {
 			const n0 = p._GetNode(0);
@@ -1871,40 +1908,61 @@ self.C3_ExpressionFuncs = [
 		},
 		p => {
 			const n0 = p._GetNode(0);
-			const n1 = p._GetNode(1);
-			return () => (n0.ExpObject(n1.ExpObject()) + 2);
-		},
-		p => {
-			const n0 = p._GetNode(0);
 			return () => (n0.ExpObject() - 6);
 		},
 		p => {
 			const f0 = p._GetNode(0).GetBoundMethod();
 			return () => f0(140, 40, 40);
 		},
-		() => "Complete Group",
-		() => "Configurator",
+		() => "Storyteller",
+		() => "Functions",
 		p => {
-			const n0 = p._GetNode(0);
-			return () => n0.ExpBehavior("Music-In");
-		},
-		() => "Music",
-		p => {
-			const n0 = p._GetNode(0);
-			const n1 = p._GetNode(1);
-			return () => (((n0.ExpBehavior("Music-In") / n1.ExpBehavior("Music-In")) * 50) - 50);
-		},
-		() => "Music-In",
-		p => {
-			const n0 = p._GetNode(0);
-			return () => n0.ExpBehavior("Music-Out");
+			const v0 = p._GetNode(0).GetVar();
+			const v1 = p._GetNode(1).GetVar();
+			const f2 = p._GetNode(2).GetBoundMethod();
+			const v3 = p._GetNode(3).GetVar();
+			return () => ((((v0.GetValue()) !== (0) ? 1 : 0)) ? ((v1.GetValue() + f2((v3.GetValue() - 1)))) : (0));
 		},
 		p => {
-			const n0 = p._GetNode(0);
-			const n1 = p._GetNode(1);
-			return () => ((-(n0.ExpBehavior("Music-Out") / n1.ExpBehavior("Music-In"))) * 50);
+			const f0 = p._GetNode(0).GetBoundMethod();
+			return () => f0(0, 100);
 		},
-		() => "Music-Out",
+		p => {
+			const f0 = p._GetNode(0).GetBoundMethod();
+			const f1 = p._GetNode(1).GetBoundMethod();
+			const f2 = p._GetNode(2).GetBoundMethod();
+			const v3 = p._GetNode(3).GetVar();
+			const f4 = p._GetNode(4).GetBoundMethod();
+			const f5 = p._GetNode(5).GetBoundMethod();
+			const v6 = p._GetNode(6).GetVar();
+			const f7 = p._GetNode(7).GetBoundMethod();
+			const f8 = p._GetNode(8).GetBoundMethod();
+			const v9 = p._GetNode(9).GetVar();
+			return () => f0(f1(f2(v3.GetValue(), 0, ",")), f4(f5(v6.GetValue(), 1, ",")), f7(f8(v9.GetValue(), 2, ",")));
+		},
+		() => -1,
+		p => {
+			const n0 = p._GetNode(0);
+			return () => (n0.ExpObject() - 1);
+		},
+		p => {
+			const n0 = p._GetNode(0);
+			const v1 = p._GetNode(1).GetVar();
+			const f2 = p._GetNode(2).GetBoundMethod();
+			return () => (n0.ExpObject(v1.GetValue(), f2())).toString();
+		},
+		() => "config-in",
+		p => {
+			const f0 = p._GetNode(0).GetBoundMethod();
+			const f1 = p._GetNode(1).GetBoundMethod();
+			const f2 = p._GetNode(2).GetBoundMethod();
+			const v3 = p._GetNode(3).GetVar();
+			const f4 = p._GetNode(4).GetBoundMethod();
+			const f5 = p._GetNode(5).GetBoundMethod();
+			const f6 = p._GetNode(6).GetBoundMethod();
+			const v7 = p._GetNode(7).GetVar();
+			return () => (((((f0(f1(f2(), 1)) + 1)) > (v3.GetValue()) ? 1 : 0)) ? ((f4(f5(f6(), 1)) + 1)) : (v7.GetValue()));
+		},
 		() => "Cinemachine",
 		() => "Def",
 		p => {
@@ -1913,7 +1971,10 @@ self.C3_ExpressionFuncs = [
 			const n2 = p._GetNode(2);
 			return () => C3.lerp(n0.ExpObject(), n1.ExpObject(), n2.ExpInstVar());
 		},
-		() => "Instructor",
+		p => {
+			const n0 = p._GetNode(0);
+			return () => n0.ExpInstVar_Family();
+		},
 		() => "Mouse",
 		p => {
 			const n0 = p._GetNode(0);
@@ -1924,6 +1985,8 @@ self.C3_ExpressionFuncs = [
 			return () => C3.lerp(n0.ExpObject(), (n1.ExpObject() + ((n2.ExpObject() - f3()) / (-10))), n4.ExpInstVar());
 		},
 		() => "Game Buttons",
+		() => "Instruction",
+		() => "Outside",
 		p => {
 			const f0 = p._GetNode(0).GetBoundMethod();
 			return () => ((((f0()) === (0) ? 1 : 0)) ? (1) : (0));
@@ -1956,6 +2019,10 @@ self.C3_ExpressionFuncs = [
 			return () => (n0.ExpInstVar() + ((n1.ExpBehavior() * n2.ExpInstVar()) * 0.1));
 		},
 		() => "Bars",
+		() => "Bar Functions",
+		() => "In",
+		() => 0.25,
+		() => "Out",
 		() => "Bar Trapping",
 		p => {
 			const n0 = p._GetNode(0);
@@ -1963,52 +2030,16 @@ self.C3_ExpressionFuncs = [
 			const n2 = p._GetNode(2);
 			return () => (C3.clamp((n0.ExpBehavior("Trapping") / n1.ExpBehavior("Trapping")), 0, 1) * n2.ExpObject());
 		},
-		() => "Items",
-		() => "Item Using",
-		p => {
-			const n0 = p._GetNode(0);
-			const n1 = p._GetNode(1);
-			const n2 = p._GetNode(2);
-			return () => n0.ExpObject(n1.ExpObject(n2.ExpObject()));
-		},
-		() => "Trap",
-		() => "In",
-		() => "Single Object",
-		p => {
-			const n0 = p._GetNode(0);
-			const v1 = p._GetNode(1).GetVar();
-			return () => n0.ExpInstVar_InstExpr(v1.GetValue());
-		},
-		() => "Functions",
-		p => {
-			const v0 = p._GetNode(0).GetVar();
-			const v1 = p._GetNode(1).GetVar();
-			const f2 = p._GetNode(2).GetBoundMethod();
-			const v3 = p._GetNode(3).GetVar();
-			return () => ((((v0.GetValue()) !== (0) ? 1 : 0)) ? ((v1.GetValue() + f2((v3.GetValue() - 1)))) : (0));
-		},
-		p => {
-			const f0 = p._GetNode(0).GetBoundMethod();
-			return () => f0(0, 100);
-		},
-		p => {
-			const f0 = p._GetNode(0).GetBoundMethod();
-			const f1 = p._GetNode(1).GetBoundMethod();
-			const f2 = p._GetNode(2).GetBoundMethod();
-			const v3 = p._GetNode(3).GetVar();
-			const v4 = p._GetNode(4).GetVar();
-			const v5 = p._GetNode(5).GetVar();
-			return () => (((((f0(f1(f2(), 1)) + 1)) > (v3.GetValue()) ? 1 : 0)) ? ((v4.GetValue() + 1)) : (v5.GetValue()));
-		},
-		() => 0.25,
-		() => "Out",
-		() => "End Main",
-		() => "Main",
+		() => "Game",
 		() => "Inventory",
 		p => {
 			const n0 = p._GetNode(0);
 			const n1 = p._GetNode(1);
 			return () => n0.ExpObject(n1.ExpInstVar(), 0);
+		},
+		p => {
+			const n0 = p._GetNode(0);
+			return () => (n0.ExpObject() * 0.8);
 		},
 		p => {
 			const v0 = p._GetNode(0).GetVar();
@@ -2037,7 +2068,6 @@ self.C3_ExpressionFuncs = [
 			const v2 = p._GetNode(2).GetVar();
 			return () => ((((n0.ExpObject(v1.GetValue(), 1)) === (0) ? 1 : 0)) ? ("Empty") : (v2.GetValue()));
 		},
-		() => -1,
 		() => "Front",
 		p => {
 			const n0 = p._GetNode(0);
@@ -2052,13 +2082,11 @@ self.C3_ExpressionFuncs = [
 		},
 		p => {
 			const n0 = p._GetNode(0);
-			const n1 = p._GetNode(1);
-			return () => ((((n0.ExpInstVar()) === (8) ? 1 : 0)) ? (0) : ((n1.ExpInstVar() + 1)));
+			return () => C3.clamp((n0.ExpInstVar() + 1), 0, 8);
 		},
 		p => {
 			const n0 = p._GetNode(0);
-			const n1 = p._GetNode(1);
-			return () => ((((n0.ExpInstVar()) === (0) ? 1 : 0)) ? (8) : ((n1.ExpInstVar() - 1)));
+			return () => C3.clamp((n0.ExpInstVar() - 1), 0, 8);
 		},
 		p => {
 			const n0 = p._GetNode(0);
@@ -2082,8 +2110,15 @@ self.C3_ExpressionFuncs = [
 		},
 		() => "Key",
 		() => "Keys",
-		() => "Game",
-		() => "Items Group",
+		() => "Items",
+		() => "Item Using",
+		p => {
+			const n0 = p._GetNode(0);
+			const n1 = p._GetNode(1);
+			const n2 = p._GetNode(2);
+			return () => n0.ExpObject(n1.ExpObject(n2.ExpObject()));
+		},
+		() => "Trap",
 		() => "Gun",
 		() => "Gun Init",
 		p => {
@@ -2109,6 +2144,7 @@ self.C3_ExpressionFuncs = [
 		() => "MusketReload",
 		() => "Reload",
 		() => "Misfire",
+		() => "Main",
 		p => {
 			const n0 = p._GetNode(0);
 			return () => n0.ExpObject("Bullet");
@@ -2192,11 +2228,13 @@ self.C3_ExpressionFuncs = [
 		},
 		() => "Space",
 		() => "Trapped",
+		() => "TrapOpen",
+		() => "Single Object",
 		p => {
 			const n0 = p._GetNode(0);
-			return () => C3.clamp((n0.ExpInstVar() + 1), 0, 5);
+			const v1 = p._GetNode(1).GetVar();
+			return () => n0.ExpInstVar_InstExpr(v1.GetValue());
 		},
-		() => "TrapOpen",
 		() => "Controls",
 		() => "Running",
 		() => "Camp",
@@ -2236,6 +2274,19 @@ self.C3_ExpressionFuncs = [
 			return () => C3.distanceTo(n0.ExpObject(), n1.ExpObject(), n2.ExpObject(), n3.ExpObject());
 		},
 		() => "Death",
+		p => {
+			const n0 = p._GetNode(0);
+			return () => C3.clamp((n0.ExpInstVar() - 1), 0, Infinity);
+		},
+		p => {
+			const n0 = p._GetNode(0);
+			return () => C3.clamp((n0.ExpInstVar() - 0.5), 0, Infinity);
+		},
+		p => {
+			const n0 = p._GetNode(0);
+			return () => (n0.ExpInstVar() * 0.75);
+		},
+		() => "Dying",
 		p => {
 			const f0 = p._GetNode(0).GetBoundMethod();
 			return () => f0(50, 100);
@@ -2365,7 +2416,6 @@ self.C3_ExpressionFuncs = [
 			return () => (f0(v1.GetValue(), (Math.floor((f2(0, f3((f4(v5.GetValue()) / 3))) - 1)) * 3), 3) + f6(v7.GetValue(), (Math.floor((f8(0, f9((f10(v11.GetValue()) / 3))) - 1)) * 3), 3));
 		},
 		() => "Enemy General",
-		() => 0.05,
 		() => "Charging",
 		() => "Enemy Agro",
 		p => {
@@ -2374,7 +2424,22 @@ self.C3_ExpressionFuncs = [
 			return () => (n0.ExpInstVar() - n1.ExpBehavior("Agro"));
 		},
 		() => "Agro",
+		() => 0.05,
 		() => "Enemy AI",
+		p => {
+			const n0 = p._GetNode(0);
+			const n1 = p._GetNode(1);
+			const n2 = p._GetNode(2);
+			const n3 = p._GetNode(3);
+			return () => (0 - (C3.distanceTo(n0.ExpObject(), n1.ExpObject(), n2.ExpObject(), n3.ExpObject()) * 0.1));
+		},
+		p => {
+			const n0 = p._GetNode(0);
+			const n1 = p._GetNode(1);
+			const n2 = p._GetNode(2);
+			const n3 = p._GetNode(3);
+			return () => (0 - (C3.distanceTo(n0.ExpObject(), n1.ExpObject(), n2.ExpObject(), n3.ExpObject()) * 0.01));
+		},
 		() => "Charge",
 		p => {
 			const n0 = p._GetNode(0);
@@ -2434,15 +2499,11 @@ self.C3_ExpressionFuncs = [
 		p => {
 			const n0 = p._GetNode(0);
 			const v1 = p._GetNode(1).GetVar();
-			return () => (n0.ExpObject() * v1.GetValue());
+			return () => (n0.ExpInstVar() * v1.GetValue());
 		},
 		() => "NPC Patrol",
 		() => "MoveTo",
 		() => "Patrol",
-		p => {
-			const n0 = p._GetNode(0);
-			return () => n0.ExpInstVar_Family();
-		},
 		p => {
 			const f0 = p._GetNode(0).GetBoundMethod();
 			return () => f0(0.25, 1);
@@ -2455,8 +2516,9 @@ self.C3_ExpressionFuncs = [
 			return () => ((((n0.ExpInstVar_Family()) !== (n1.ExpInstVar_Family()) ? 1 : 0)) ? ((n2.ExpInstVar_Family() + 1)) : (n3.ExpInstVar_Family()));
 		},
 		() => "NPC Visibility",
-		() => "Doors",
-		() => "Door Common",
+		() => "Door",
+		() => "Security",
+		() => "SecurityLocked",
 		p => {
 			const n0 = p._GetNode(0);
 			return () => and("Door", n0.ExpObject());
@@ -2468,10 +2530,29 @@ self.C3_ExpressionFuncs = [
 			const n3 = p._GetNode(3);
 			return () => ((-C3.distanceTo(n0.ExpObject(), n1.ExpObject(), n2.ExpObject(), n3.ExpObject())) * 0.075);
 		},
-		() => "Door Security",
 		p => {
 			const n0 = p._GetNode(0);
 			return () => and("SecurityDoor", n0.ExpObject());
+		},
+		() => "Locked",
+		() => 15,
+		() => 13,
+		() => 14,
+		() => "Double",
+		() => "DoubleLocked",
+		() => 16,
+		p => {
+			const n0 = p._GetNode(0);
+			return () => (n0.ExpInstVar() + 1);
+		},
+		() => 17,
+		p => {
+			const n0 = p._GetNode(0);
+			return () => (n0.ExpObject() - 64);
+		},
+		p => {
+			const n0 = p._GetNode(0);
+			return () => (n0.ExpObject() + 64);
 		},
 		() => "Sparkle",
 		p => {
@@ -2488,68 +2569,36 @@ self.C3_ExpressionFuncs = [
 		},
 		() => "Opened",
 		() => 96,
-		() => "Locked",
 		() => "LockedChest",
 		() => "OpenedChest",
 		p => {
 			const n0 = p._GetNode(0);
 			return () => ("Opened" + n0.ExpObject());
 		},
-		() => "Locked Chests",
+		() => "Пусто",
+		() => "Empty Chests",
 		() => "Chest",
-		() => "-1Закрыто",
 		() => "Roof",
 		() => "Talk",
-		() => "Talk Functions",
+		() => "Start Talking",
+		() => "opened",
+		() => "Close",
 		p => {
-			const f0 = p._GetNode(0).GetBoundMethod();
-			const v1 = p._GetNode(1).GetVar();
-			return () => f0(v1.GetValue(), 3);
-		},
-		p => {
-			const v0 = p._GetNode(0).GetVar();
-			const v1 = p._GetNode(1).GetVar();
-			const v2 = p._GetNode(2).GetVar();
-			const v3 = p._GetNode(3).GetVar();
-			const v4 = p._GetNode(4).GetVar();
-			const v5 = p._GetNode(5).GetVar();
-			const v6 = p._GetNode(6).GetVar();
-			const v7 = p._GetNode(7).GetVar();
-			const v8 = p._GetNode(8).GetVar();
-			const v9 = p._GetNode(9).GetVar();
-			const v10 = p._GetNode(10).GetVar();
-			const v11 = p._GetNode(11).GetVar();
-			return () => ((((v0.GetValue()) === ("DEF") ? 1 : 0)) ? ("Default") : (((((v1.GetValue()) === ("NON") ? 1 : 0)) ? ("Non") : (((((v2.GetValue()) === ("SAD") ? 1 : 0)) ? ("Sad") : (((((v3.GetValue()) === ("MIN") ? 1 : 0)) ? ("Mind") : (((((v4.GetValue()) === ("MIS") ? 1 : 0)) ? ("Misunderstanding") : (((((v5.GetValue()) === ("HAP") ? 1 : 0)) ? ("Happy") : (((((v6.GetValue()) === ("INT") ? 1 : 0)) ? ("Interest") : (((((v7.GetValue()) === ("ANG") ? 1 : 0)) ? ("Angry") : (((((v8.GetValue()) === ("SCA") ? 1 : 0)) ? ("Scared") : (((((v9.GetValue()) === ("DEP") ? 1 : 0)) ? ("Depression") : (((((v10.GetValue()) === ("LOV") ? 1 : 0)) ? ("Love") : (((((v11.GetValue()) === ("IRR") ? 1 : 0)) ? ("Irritated") : ("Default"))))))))))))))))))))))));
+			const n0 = p._GetNode(0);
+			const n1 = p._GetNode(1);
+			return () => ((((n0.ExpObject()) !== ("Dying") ? 1 : 0)) ? ("Default") : (n1.ExpObject()));
 		},
 		p => {
 			const f0 = p._GetNode(0).GetBoundMethod();
 			const f1 = p._GetNode(1).GetBoundMethod();
 			const v2 = p._GetNode(2).GetVar();
-			return () => f0(f1(v2.GetValue(), 1));
+			const f3 = p._GetNode(3).GetBoundMethod();
+			const n4 = p._GetNode(4);
+			const v5 = p._GetNode(5).GetVar();
+			return () => (f0() + ((((f1()) === ("Instruction") ? 1 : 0)) ? (((and(((v2.GetValue()) === (2) ? 1 : 0), ((f3(n4.ExpObject("Mysteries"), 1, 1)) === ("1") ? 1 : 0))) ? ("-silver") : (and("-", v5.GetValue())))) : ("")));
 		},
-		p => {
-			const n0 = p._GetNode(0);
-			const n1 = p._GetNode(1);
-			return () => n0.ExpObject(and("Q", n1.ExpInstVar_Family()));
-		},
-		p => {
-			const f0 = p._GetNode(0).GetBoundMethod();
-			const n1 = p._GetNode(1);
-			const n2 = p._GetNode(2);
-			const n3 = p._GetNode(3);
-			return () => f0(n1.ExpInstVar_Family(), n2.ExpInstVar_Family(), n3.ExpInstVar_Family());
-		},
-		() => "Ishtar",
-		p => {
-			const f0 = p._GetNode(0).GetBoundMethod();
-			const n1 = p._GetNode(1);
-			const n2 = p._GetNode(2);
-			const n3 = p._GetNode(3);
-			return () => f0(n1.ExpInstVar(), n2.ExpInstVar(), n3.ExpInstVar());
-		},
-		() => "Start Talking",
 		() => "E",
-		() => "Talking",
+		() => "Typewriter",
 		p => {
 			const f0 = p._GetNode(0).GetBoundMethod();
 			const v1 = p._GetNode(1).GetVar();
@@ -2622,41 +2671,121 @@ self.C3_ExpressionFuncs = [
 			return () => f0(n1.ExpObject(), 1);
 		},
 		() => "*",
-		() => "Decision",
+		() => "Dialogue",
 		p => {
 			const f0 = p._GetNode(0).GetBoundMethod();
-			const f1 = p._GetNode(1).GetBoundMethod();
-			const n2 = p._GetNode(2);
-			return () => ((f0("HUD") - (f1() * 0.5)) - (n2.ExpObject() * 0.5));
+			const v1 = p._GetNode(1).GetVar();
+			return () => f0(v1.GetValue(), 3);
+		},
+		p => {
+			const v0 = p._GetNode(0).GetVar();
+			const v1 = p._GetNode(1).GetVar();
+			const v2 = p._GetNode(2).GetVar();
+			const v3 = p._GetNode(3).GetVar();
+			const v4 = p._GetNode(4).GetVar();
+			const v5 = p._GetNode(5).GetVar();
+			const v6 = p._GetNode(6).GetVar();
+			const v7 = p._GetNode(7).GetVar();
+			const v8 = p._GetNode(8).GetVar();
+			const v9 = p._GetNode(9).GetVar();
+			const v10 = p._GetNode(10).GetVar();
+			const v11 = p._GetNode(11).GetVar();
+			return () => ((((v0.GetValue()) === ("DEF") ? 1 : 0)) ? ("Default") : (((((v1.GetValue()) === ("NON") ? 1 : 0)) ? ("None") : (((((v2.GetValue()) === ("SAD") ? 1 : 0)) ? ("Sad") : (((((v3.GetValue()) === ("MIN") ? 1 : 0)) ? ("Mind") : (((((v4.GetValue()) === ("MIS") ? 1 : 0)) ? ("Misunderstanding") : (((((v5.GetValue()) === ("HAP") ? 1 : 0)) ? ("Happy") : (((((v6.GetValue()) === ("INT") ? 1 : 0)) ? ("Interest") : (((((v7.GetValue()) === ("ANG") ? 1 : 0)) ? ("Angry") : (((((v8.GetValue()) === ("SCA") ? 1 : 0)) ? ("Scared") : (((((v9.GetValue()) === ("DEP") ? 1 : 0)) ? ("Depression") : (((((v10.GetValue()) === ("LOV") ? 1 : 0)) ? ("Love") : (((((v11.GetValue()) === ("IRR") ? 1 : 0)) ? ("Irritated") : ("Default"))))))))))))))))))))))));
 		},
 		p => {
 			const n0 = p._GetNode(0);
 			const n1 = p._GetNode(1);
-			const v2 = p._GetNode(2).GetVar();
-			const v3 = p._GetNode(3).GetVar();
-			return () => ((n0.ExpObject() - (n1.ExpObject() * v2.GetValue())) / v3.GetValue());
-		},
-		p => {
-			const v0 = p._GetNode(0).GetVar();
-			const n1 = p._GetNode(1);
-			const v2 = p._GetNode(2).GetVar();
-			const v3 = p._GetNode(3).GetVar();
+			const f2 = p._GetNode(2).GetBoundMethod();
+			const n3 = p._GetNode(3);
 			const n4 = p._GetNode(4);
 			const v5 = p._GetNode(5).GetVar();
-			const f6 = p._GetNode(6).GetBoundMethod();
-			const v7 = p._GetNode(7).GetVar();
-			const v8 = p._GetNode(8).GetVar();
-			const v9 = p._GetNode(9).GetVar();
-			const n10 = p._GetNode(10);
-			const v11 = p._GetNode(11).GetVar();
-			const f12 = p._GetNode(12).GetBoundMethod();
-			const v13 = p._GetNode(13).GetVar();
-			const v14 = p._GetNode(14).GetVar();
-			const v15 = p._GetNode(15).GetVar();
-			const n16 = p._GetNode(16);
-			const v17 = p._GetNode(17).GetVar();
-			return () => (((v0.GetValue() + ((n1.ExpObject() / v2.GetValue()) * v3.GetValue())) - ((n4.ExpObject() / v5.GetValue()) * 0.5)) + (((((f6(v7.GetValue()) / v8.GetValue())) < (v9.GetValue()) ? 1 : 0)) ? ((((-n10.ExpObject()) * 41) * Math.floor((v11.GetValue() / 2)))) : ((((((f12(v13.GetValue()) / v14.GetValue())) > (v15.GetValue()) ? 1 : 0)) ? (((n16.ExpObject() * 41) * Math.floor((v17.GetValue() / 2)))) : (0)))));
+			return () => n0.ExpObject(n1.ExpObject("Color"), f2(n3.ExpObject(), n4.ExpObject("ID"), (v5.GetValue()).toString()));
 		},
+		p => {
+			const n0 = p._GetNode(0);
+			const n1 = p._GetNode(1);
+			const f2 = p._GetNode(2).GetBoundMethod();
+			const n3 = p._GetNode(3);
+			const n4 = p._GetNode(4);
+			const v5 = p._GetNode(5).GetVar();
+			return () => n0.ExpObject(n1.ExpObject("English"), f2(n3.ExpObject(), n4.ExpObject("ID"), (v5.GetValue()).toString()));
+		},
+		p => {
+			const n0 = p._GetNode(0);
+			const n1 = p._GetNode(1);
+			const n2 = p._GetNode(2);
+			return () => ((((n0.ExpObject()) !== ("Dying") ? 1 : 0)) ? (n1.ExpObject()) : (n2.ExpObject()));
+		},
+		() => "text",
+		p => {
+			const f0 = p._GetNode(0).GetBoundMethod();
+			const n1 = p._GetNode(1);
+			const n2 = p._GetNode(2);
+			const f3 = p._GetNode(3).GetBoundMethod();
+			const n4 = p._GetNode(4);
+			const n5 = p._GetNode(5);
+			const n6 = p._GetNode(6);
+			return () => f0(n1.ExpObject(n2.ExpObject("ID"), f3(n4.ExpObject(), n5.ExpObject("English"), n6.ExpObject("cur_talker"))));
+		},
+		p => {
+			const n0 = p._GetNode(0);
+			return () => n0.ExpObject("text");
+		},
+		p => {
+			const n0 = p._GetNode(0);
+			const n1 = p._GetNode(1);
+			return () => (n0.ExpObject("left_emotion") + n1.ExpObject("right_emotion"));
+		},
+		() => "end",
+		p => {
+			const n0 = p._GetNode(0);
+			return () => n0.ExpObject("end");
+		},
+		() => "decision",
+		p => {
+			const n0 = p._GetNode(0);
+			return () => n0.ExpObject("decision");
+		},
+		() => "color",
+		p => {
+			const n0 = p._GetNode(0);
+			const n1 = p._GetNode(1);
+			const f2 = p._GetNode(2).GetBoundMethod();
+			const n3 = p._GetNode(3);
+			const n4 = p._GetNode(4);
+			const n5 = p._GetNode(5);
+			return () => n0.ExpObject(n1.ExpObject("Color"), f2(n3.ExpObject(), n4.ExpObject("English"), n5.ExpObject("color")));
+		},
+		p => {
+			const n0 = p._GetNode(0);
+			const n1 = p._GetNode(1);
+			const n2 = p._GetNode(2);
+			const v3 = p._GetNode(3).GetVar();
+			const f4 = p._GetNode(4).GetBoundMethod();
+			return () => ((n0.ExpObject() - (n1.ExpObject() * 0.5)) + ((n2.ExpObject() / v3.GetValue()) * (f4() - 0.5)));
+		},
+		() => "Decision",
+		p => {
+			const n0 = p._GetNode(0);
+			const v1 = p._GetNode(1).GetVar();
+			return () => (n0.ExpObject() / v1.GetValue());
+		},
+		p => {
+			const n0 = p._GetNode(0);
+			const f1 = p._GetNode(1).GetBoundMethod();
+			return () => n0.ExpObject(and("dec", f1()));
+		},
+		p => {
+			const f0 = p._GetNode(0).GetBoundMethod();
+			const n1 = p._GetNode(1);
+			const n2 = p._GetNode(2);
+			const f3 = p._GetNode(3).GetBoundMethod();
+			const n4 = p._GetNode(4);
+			const f5 = p._GetNode(5).GetBoundMethod();
+			return () => ((((f0(n1.ExpObject(n2.ExpObject()), (f3()).toString())) === ((-1)) ? 1 : 0)) ? (n4.ExpObject()) : (f5(100, 100, 100)));
+		},
+		() => "Talk-Stuck",
+		() => 25,
 		p => {
 			const v0 = p._GetNode(0).GetVar();
 			const v1 = p._GetNode(1).GetVar();
@@ -2669,317 +2798,84 @@ self.C3_ExpressionFuncs = [
 		},
 		p => {
 			const v0 = p._GetNode(0).GetVar();
-			return () => (v0.GetValue() + 1);
+			return () => (v0.GetValue()).toString();
 		},
 		p => {
 			const n0 = p._GetNode(0);
-			const v1 = p._GetNode(1).GetVar();
+			const n1 = p._GetNode(1);
 			const v2 = p._GetNode(2).GetVar();
-			return () => (n0.ExpInstVar_Family() + (v1.GetValue() * Math.pow(0.1, v2.GetValue())));
+			return () => and(n0.ExpObject(n1.ExpObject()), (v2.GetValue()).toString());
 		},
 		p => {
-			const f0 = p._GetNode(0).GetBoundMethod();
-			const f1 = p._GetNode(1).GetBoundMethod();
-			const n2 = p._GetNode(2);
-			const n3 = p._GetNode(3);
-			return () => f0(f1(n2.ExpObject(and("D", n3.ExpInstVar_Family())), 2));
-		},
-		p => {
-			const f0 = p._GetNode(0).GetBoundMethod();
-			const n1 = p._GetNode(1);
-			const n2 = p._GetNode(2);
-			const f3 = p._GetNode(3).GetBoundMethod();
-			const n4 = p._GetNode(4);
-			const n5 = p._GetNode(5);
-			return () => f0(n1.ExpObject(and("D", n2.ExpInstVar_Family())), 2, (f3(n4.ExpObject(and("D", n5.ExpInstVar_Family()))) - 8));
-		},
-		p => {
-			const f0 = p._GetNode(0).GetBoundMethod();
-			const n1 = p._GetNode(1);
-			const n2 = p._GetNode(2);
-			return () => f0(n1.ExpObject(and("D", n2.ExpInstVar_Family())), 6);
-		},
-		() => "Dialogue",
-		p => {
-			const n0 = p._GetNode(0);
-			return () => and("D", (n0.ExpInstVar_Family() + 1));
-		},
-		p => {
-			const n0 = p._GetNode(0);
-			return () => (n0.ExpInstVar_Family() + 1);
+			const v0 = p._GetNode(0).GetVar();
+			return () => and("dec", v0.GetValue());
 		},
 		() => "Emotions",
 		p => {
 			const f0 = p._GetNode(0).GetBoundMethod();
-			const f1 = p._GetNode(1).GetBoundMethod();
-			const n2 = p._GetNode(2);
-			return () => f0(f1(n2.ExpInstVar(), 2));
+			const v1 = p._GetNode(1).GetVar();
+			return () => ((f0(v1.GetValue()) * 0.05) + 1);
 		},
 		p => {
-			const f0 = p._GetNode(0).GetBoundMethod();
+			const n0 = p._GetNode(0);
 			const n1 = p._GetNode(1);
 			const f2 = p._GetNode(2).GetBoundMethod();
 			const n3 = p._GetNode(3);
-			return () => f0(n1.ExpInstVar(), (f2(n3.ExpInstVar()) - 2));
+			const n4 = p._GetNode(4);
+			const v5 = p._GetNode(5).GetVar();
+			return () => n0.ExpObject(n1.ExpObject("Color"), f2(n3.ExpObject(), n4.ExpObject("English"), v5.GetValue()));
 		},
 		p => {
 			const f0 = p._GetNode(0).GetBoundMethod();
-			const n1 = p._GetNode(1);
-			const v2 = p._GetNode(2).GetVar();
-			return () => ((f0(n1.ExpInstVar()) - 2) * v2.GetValue());
+			const v1 = p._GetNode(1).GetVar();
+			return () => (f0(v1.GetValue()) * 0.05);
 		},
-		() => "Unique",
-		() => "Dialogue Repository",
-		() => "D999",
+		() => "closed",
+		() => "Open",
+		() => "opening",
+		() => "closing",
+		() => "long-open",
+		() => "quest-text-open",
+		() => "quest-picture-open",
+		() => "long-close",
+		() => "quest-text-close",
+		() => "quest-picture-close",
+		() => "Levels",
+		() => "Start Checkpoint",
+		() => "Level Instruction",
+		() => "Instruction General",
 		p => {
 			const f0 = p._GetNode(0).GetBoundMethod();
-			return () => (and("01", f0("Пора", "Иди", "Ступай")) + "DEFDEF");
+			return () => f0(5, 20);
 		},
-		() => "Repository Instruction",
-		() => 999,
-		() => "D0",
-		() => "01База [color=#5d05ff]\"Монстроловней.\"[/color] Твой новый секторDEFDEF",
-		() => "D1",
-		() => "01Считай это домом. ВременноDEFDEF",
-		() => "D2",
-		() => "01Обстановка спартанская. ПривыкайDEFDEF",
-		() => "D3",
-		() => "-1_2",
-		() => "Q3",
-		() => "*О большой собаке*\nКакое следующее задание?",
-		() => "D3.1",
-		() => "00А что это было? Та... большая собака?INTDEF",
-		() => "D4.1",
-		() => "01Малый оборотень. Типичная угрозаDEFDEF",
-		() => "D5.1",
-		() => "01Обитают в парках. Быстрые, стайныеDEFDEF",
-		() => "D6.1",
-		() => "01Уязвимы к капканам. Хрупкие костиDEFDEF",
-		() => "D7.1",
-		() => "01Твоя задача: отловить несколько особей в паркеDEFIRR",
-		() => "D8.1",
-		() => "01Снаряжение: капканы, сеть. Разберёшься на местеDEFDEF",
-		() => "D3.2",
-		() => "00Что дальше? Какое задание?INTDEF",
-		() => "D4.2",
-		() => "01Городской парк. Гнездо малых оборотнейDEFDEF",
-		() => "D5.2",
-		() => "01Цель: отлов нескольких особей. Для исследованийDEFDEF",
-		() => "D6.2",
-		() => "01Метод: капканы, затем сетьDEFDEF",
-		() => "D7.2",
-		() => "01Изучим слабые места. Найдём эффективный метод нейтрализацииDEFIRR",
-		() => "D8.2",
-		() => "01Порядок действий:\n1. Установить капкан\n2. Привлечь цель\n3. Накрыть сетьюDEFDEF",
-		() => "D9.2",
-		() => "01Обучишься в процессе. Тренировочного снаряжения нетDEFIRR",
-		() => 4,
-		() => "01С возвращением. Работа сделанаDEFDEF",
-		() => "01Экземпляров достаточно для исследованийDEFDEF",
-		() => "01Будут содержаться здесь временноDEFDEF",
-		() => "01Беспокойные. Уже мешают работеDEFIRR",
-		() => "00А что ты планируешь с ними делать?INTDEF",
-		() => "01Один - для анатомических исследованийDEFINT",
-		() => "01Второй - попытка реверсии мутацииDEFDEF",
-		() => "01Остальные - резерв. На случай... непредвиденногоDEFDEF",
-		() => "00Может, попробовать приручить?INTDEF",
-		() => "D9.1",
-		() => "01Сомнительно. И кормить нечем - мяса нетDEFIRR",
-		() => "D10.1",
-		() => "01Разве что помидорами...DEFINT",
-		() => "01Следующее - совместный вылет. Северные складыDEFDEF",
-		() => "01Поиск материалов для оружияDEFINT",
-		() => "01Сначала зачистка территории, затем сборDEFDEF",
-		() => "D4.3",
-		() => "00Кстати, я прихватил кое-что из парка...INTDEF",
-		() => "D5.3",
-		() => "00Серебряный слиток. Пригодится?INTDEF",
-		() => "D6.3",
-		() => "01Серебро?.. ПокажиDEFINT",
-		() => "D7.3",
-		() => "01Оно действует на оборотней. ОтпугиваетDEFINT",
-		() => "D8.3",
-		() => "01Отличная находка. Пустим в дело - сделаем спецкапканDEFINT",
+		() => "Instruction Objects",
+		() => "Q",
+		() => 48,
+		() => "Silver",
+		() => "Серебряный слиток",
+		() => "Food",
+		() => "Консерва с чем-то вкусным",
+		() => "Case",
+		() => "Странная закрытая коробка",
+		() => "Cuneiform",
+		() => "Старинная клинопись",
 		p => {
 			const f0 = p._GetNode(0).GetBoundMethod();
 			const n1 = p._GetNode(1);
 			return () => f0(n1.ExpObject("Mysteries"), 1, 1);
 		},
-		() => "0",
-		() => "D4",
-		() => "Q4",
-		() => "Что с ними будешь делать?\nКакое следующее задание?",
 		() => "1",
-		() => "-1_3",
-		() => "Что с ними будешь делать?\nКакое следующее задание?\n*достать серебряный слиток*",
-		() => "00Полагаю, миссия завершена успешноINTDEF",
-		() => "00Этой еды хватит на несколько днейDEFMIN",
-		() => "01Ага. Неплохо поработалиDEFINT",
-		() => "01Главное - теперь есть оружие против оборотней. ЭффективноеDEFDEF",
-		() => "Что за гигантский оборотень был там?\nКакая следующая задача?",
-		() => "00Тот огромный оборотень... что это был за вид?INTMIS",
-		() => "01Саблезубый. Редкая мутацияDEFDEF",
-		() => "01Быстрее и агрессивнее обычныхDEFMIN",
-		() => "01Должны быть умнее... но этот явно исключениеDEFIRR",
-		() => "00...INTMIS",
-		() => "00Что дальше? Какое задание?INTMIN",
-		() => "01Разведка. Жилой дом рядомDEFDEF",
-		() => "01\"Жилой\" - громко сказано. Вероятно, захвачен нечистьюDEFIRR",
-		() => "01Шансов найти выживших... малоDEFDEF",
-		() => "01Проведи разведку боем. ОсторожноDEFMIN",
-		() => "01Возьмёшь новое ружьё. ПоможетDEFDEF",
-		() => "D10.2",
-		() => "01А я займусь нашими пленными оборотнямиDEFIRR",
-		() => "00Смотри, кого я нашёл!HAPINT",
-		() => "02Хэээй, да это я, самый удачливый пленник города!HAPINT",
-		() => "02Ваш храбрый воин спас меня от когтей тех кошмарных котят!HAPDEF",
-		() => "01Выживший... ИнтересноDEFDEF",
-		() => "01Добро пожаловать в команду [color=#5d05ff]\"Монстроловней.\"[/color] Теперь ты с намиDEFDEF",
-		() => "D5",
-		() => "02Машалла! Какая честь!HAPDEF",
-		() => "D6",
-		() => "02Я, Сангашу, сын Али, клянусь быть верным щитом вашему делу!INTDEF",
-		() => "D7",
-		() => "02Мои руки хоть и привыкли к коврам, но иншалла, научусь бить монстров!HAPMIS",
-		() => "D8",
-		() => "01Ладно...DEFIRR",
-		() => "D9",
-		() => "01На рацию пришёл сигнал. Возможно, выжившиеDEFDEF",
-		() => "D10",
-		() => "02О, сигнал! Может это мой дядя?INTMIS",
-		() => "D11",
-		() => "02Он радист, знаете ли!HAPIRR",
-		() => "D12",
-		() => "01...башня поврежденаDEFIRR",
-		() => "D13",
-		() => "01Не могу расшифровать без инструментовDEFDEF",
-		() => "D14",
-		() => "02Инструменты?DEFMIS",
-		() => "D15",
-		() => "02У моего дяди была мастерская!HAPIRR",
-		() => "D16",
-		() => "02Он всегда говорил...INTIRR",
-		() => "D17",
-		() => "01Магазин на соседней улицеDEFMIS",
-		() => "D18",
-		() => "01Там есть всё необходимоеDEFDEF",
-		() => "D19",
-		() => "01Идите вдвоём. БыстроDEFIRR",
-		() => "D20",
-		() => "02О, магазин!HAPMIS",
-		() => "D21",
-		() => "02Я прихвачу пару дополнительных гаечных ключей!INTIRR",
-		() => "D22",
-		() => "02А может и кое-что вкусненькое найдём...HAPIRR",
-		() => "D23",
-		() => "01Главное - инструментыDEFIRR",
-		() => "Repository Level0",
-		() => "01ЗдравствуйDEFDEF",
-		() => "01Твой инструктор. Обучаю основам выживанияDEFDEF",
-		() => "01WASD — движение. Значит, базовое понимание естьDEFDEF",
-		() => "01Задачи меняются по локациямDEFDEF",
-		() => "01Текущая: дойти до выходаDEFDEF",
-		() => "01Путь должен быть чистDEFDEF",
-		() => "Q6",
-		() => "Должен быть?\n*Кивнуть*\nКак к вам можно обращаться?",
-		() => "00А... есть сомнения?MISDEF",
-		() => "01Гарантий нет. Монстры быстрыDEFDEF",
-		() => "01SHIFT или ПКМ — бегDEFDEF",
-		() => "00*Уверенно кивает*DEFDEF",
-		() => "01ДействуйDEFDEF",
-		() => "00Как к вам можно обращаться?INTDEF",
-		() => "01НесущественноDEFIRR",
-		() => "01[color=#5d05ff]Инструктор[/color]DEFDEF",
-		() => "01Статус? Ты создал шумSCADEF",
-		() => "Q13",
-		() => "Это я нечаянно...\nКто ставил эти стены?!",
-		() => "D13.01",
-		() => "00Ой, я случайно...SCAMIS",
-		() => "D13.02",
-		() => "00Кто строил эти стены? Ни пройти ни проехатьANGMIS",
-		() => "D14.01",
-		() => "01Ключи. ДержиDEFDEF",
-		() => "D14.02",
-		() => "01Ключи. БериDEFIRR",
-		() => "01ТыDEFDEF",
-		() => "01Пробила проход молоткомDEFDEF",
-		() => "01Докладывай: происшествия?DEFDEF",
-		() => "Q18",
-		() => "Всё спокойно\nНа меня напала собака",
-		() => "D18.1",
-		() => "00Всё в порядке. Ничего особенногоINTMIS",
-		() => "D19.1",
-		() => "01Слышала крики через стеныDEFIRR",
-		() => "D20.1",
-		() => "01Следующее задание. Будь готов к нечестиDEFDEF",
-		() => "D18.2",
-		() => "00На меня напала какая-то здоровая собака. Чуть не догналаINTDEF",
-		() => "D19.2",
-		() => "01ОборотеньDEFDEF",
-		() => "D20.2",
-		() => "01Идем. Объясню в укрытииDEFIRR",
-		() => "Repository Level1",
-		() => "Repository Level2",
-		() => "01Сначала капканы. Я расставлюDEFDEF",
-		() => "01Затем двинем на складDEFDEF",
-		() => "01ПошлиDEFDEF",
-		() => "00Повезло - здесь пустоINTDEF",
-		() => "01Не расслабляйсяDEFIRR",
-		() => "01Вскрываю дверь. За ней - склад металлаDEFDEF",
-		() => "01Проверь второй складDEFDEF",
-		() => "01Может, найдёшь что-то полезноеDEFINT",
-		() => "01Хватит. ОтходимNONDEF",
-		() => "01На базуNONIRR",
-		() => "Repository Level3",
-		() => "02Хэээй! Алхамдулиллах! Мой спаситель пришёл!DEFHAP",
-		() => "02Я уже думал, эти дикие котяры сделают из меня коврик для молитвы!INTSCA",
-		() => "02Пять дней! Пять долгих дней сидел я здесь как мышь в ловушке!DEFIRR",
-		() => "02Но теперь ты здесь, хабиби! Какое счастье!DEFHAP",
-		() => "00*Пожимает руку, слегка ошеломлён*MISMIN",
-		() => "02Ой, прости мои горячие восточные манеры! Я - Сангашу!DEFHAP",
-		() => "02Сын богатого торговца коврами, а теперь... пленник в этом 'дворце'!DEFINT",
-		() => "02Ха! 'Дворец'! Машалла, тут даже джинны жить не согласились бы!INTIRR",
-		() => "02Шумоизоляция? Нет, не слышал! Каждый рык тех тварей - прямо в мою душу!DEFSCA",
-		() => "02Но теперь ты здесь! Иншалла, вместе мы выберемся!DEFHAP",
-		() => "00Э-эм... может, сначала в безопасное место?MININT",
-		() => "00Поговорим позже, когда будем в укрытииDEFINT",
-		() => "02Вау! Отличная идея, хабиби!DEFHAP",
-		() => "02Но куда идти? Налево, где рычат демоны? Или направо, где воет веток?MINMIS",
-		() => "00*показывает направление*DEFDEF",
-		() => "02А, понял! Туда, где светит солнышко!DEFINT",
-		() => "02Яблоки в дорогу не нужны? У меня ещё два осталось...MISINT",
-		() => "00*качает головой*DEFDEF",
-		() => "02Ладно, ладно! Тогда в путь, мой бесстрашный друг!DEFHAP",
-		() => "02Иншалла, встретимся на свободе!DEFHAP",
-		() => "Repository Level4",
-		() => "Levels",
-		() => "Level Instruction",
-		() => "Instruction General",
-		() => "Outside",
-		() => "Instruction Objects",
-		() => "Q",
-		() => 48,
-		() => "Silver",
-		() => "-1Серебряный слиток",
-		() => "Food",
-		() => "-1Вкуснейший кусок хлеба",
-		() => "Case",
-		() => "-1Странная закрытая коробка",
-		() => "Cuneiform",
-		() => "00Старинная клинопись",
 		p => {
 			const f0 = p._GetNode(0).GetBoundMethod();
 			const n1 = p._GetNode(1);
 			return () => f0(n1.ExpObject("Mysteries"), 2, 1);
 		},
+		() => 4,
 		p => {
 			const f0 = p._GetNode(0).GetBoundMethod();
 			const n1 = p._GetNode(1);
 			return () => f0(n1.ExpObject("Mysteries"), 3, 1);
 		},
-		() => 26,
-		() => 8,
-		() => 13,
 		() => "Cage1",
 		() => "Verewolfes",
 		p => {
@@ -2987,14 +2883,17 @@ self.C3_ExpressionFuncs = [
 			return () => (f0("Verewolfes") * 0.5);
 		},
 		() => "Forest Small Verewolf",
-		p => {
-			const n0 = p._GetNode(0);
-			return () => (n0.ExpObject() - 64);
-		},
+		() => 26,
+		() => 8,
 		() => "Chair",
 		() => "Carpet",
+		() => "Music",
 		() => "Level0",
-		() => 15,
+		() => "Lock1",
+		() => "Next",
+		() => "Instructor",
+		() => "[scale=0.4][color=yellow]Задание[/color][/scale]\n\nПоговорить с инструктором\n",
+		() => 4.5,
 		() => "Third",
 		p => {
 			const f0 = p._GetNode(0).GetBoundMethod();
@@ -3010,24 +2909,31 @@ self.C3_ExpressionFuncs = [
 			return () => ((((f0(20)) === (1) ? 1 : 0)) ? (1) : (0));
 		},
 		() => "Begin",
-		() => "Lock1",
-		() => "Open",
-		() => "Transmitter",
-		() => "-1Подобрано: рация",
-		() => "01Рация. Хорошо",
-		() => "Door",
-		() => "00Тут закрытая дверь",
-		() => "01Возвращайся. Ключ у меня",
-		() => 12,
+		() => "question",
+		() => "[scale=0.4][color=yellow]Задание[/color][/scale]\n\nНайди выход\n",
+		p => {
+			const f0 = p._GetNode(0).GetBoundMethod();
+			return () => f0("Behind");
+		},
+		() => "Найдена рация",
+		() => "Рация. Хорошо",
+		p => {
+			const f0 = p._GetNode(0).GetBoundMethod();
+			return () => f0("Transmitter");
+		},
+		() => "Тут закрытая дверь",
+		() => "Возвращайся. Ключ у меня",
+		() => "[scale=0.4][color=yellow]Задание[/color][/scale]\n\nВозвращайся за ключом\n",
+		() => "screamer",
 		() => 176,
 		() => 560,
 		() => "Screamer",
 		() => 496,
 		() => 736,
 		() => -140746078815231,
-		() => 25,
-		() => "Next",
+		() => "wall",
 		() => "CooperKey",
+		() => "[scale=0.4][color=yellow]Задание[/color][/scale]\n\nОткрой дверь\n",
 		() => "Lock",
 		p => {
 			const f0 = p._GetNode(0).GetBoundMethod();
@@ -3041,33 +2947,32 @@ self.C3_ExpressionFuncs = [
 		() => 688,
 		() => 640,
 		() => 704,
-		() => "01Статус?",
-		() => "00Да тут стена упала",
-		() => "01Посреди пути. Идеально",
-		() => "01Иду за инструментом",
-		() => 4.5,
+		() => "Статус?",
+		() => "Да тут стена упала",
+		() => "Посреди пути. Идеально",
+		() => "Иду за инструсентом",
 		() => "Spawn",
 		() => "Verewolf",
+		() => "[scale=0.4][color=yellow]Задание[/color][/scale]\n\n[scale=0.5][color=red]Беги[/color][/scale]\n",
 		() => -5,
-		() => "00Вот чёрт",
+		() => "Вот чёрт",
 		() => "Destroy",
 		() => "Prewin",
 		() => "Block",
-		() => 21,
 		() => 288,
 		() => 1136,
 		() => "Hammer",
 		() => 0.8,
 		() => 30,
-		() => 1376,
 		() => "Dirrected",
-		() => 592,
+		() => "[scale=0.4][color=yellow]Задание[/color][/scale]\n\nПокинь здание\n",
+		() => "win",
 		() => "Win",
 		() => "Level1",
 		() => 6,
-		() => "-1Найден ключ",
-		() => "-1Нужен ключ",
-		() => "OpenedWooden",
+		() => "[scale=0.4][color=yellow]Задание[/color][/scale]\n\nПоймай несколько оборотней\n",
+		() => "Найден ключ",
+		() => "Нужен ключ",
 		p => {
 			const f0 = p._GetNode(0).GetBoundMethod();
 			const n1 = p._GetNode(1);
@@ -3077,7 +2982,7 @@ self.C3_ExpressionFuncs = [
 			const v5 = p._GetNode(5).GetVar();
 			return () => ((f0(n1.ExpObject("Mysteries"), v2.GetValue()) + "1") + f3(n4.ExpObject("Mysteries"), (10 - v5.GetValue())));
 		},
-		() => "-1Найден серебряный слиток",
+		() => "Найден серебряный слиток",
 		p => {
 			const v0 = p._GetNode(0).GetVar();
 			return () => C3.clamp((v0.GetValue() + 1), 0, 4);
@@ -3092,31 +2997,31 @@ self.C3_ExpressionFuncs = [
 			return () => ((((C3.distanceTo(n0.ExpObject(), n1.ExpObject(), 64, 64)) > (C3.distanceTo(n2.ExpObject(), n3.ExpObject(), (f4() - 64), 64)) ? 1 : 0)) ? (64) : ((f5() - 64)));
 		},
 		() => 64,
-		() => "01Хорошая работа",
-		() => "-1Капканы кончились...",
+		() => "Хорошая работа",
+		() => "Капканы кончились",
 		() => "Level2",
+		() => "First",
+		() => "Second",
 		() => "Scrapmetall",
-		() => "01Вот это было зря",
-		() => "Dying",
-		p => {
-			const f0 = p._GetNode(0).GetBoundMethod();
-			return () => f0("Behind");
-		},
-		() => "-1Найдена странная коробка",
-		() => "Security",
+		() => 12,
 		() => "It's locked",
-		() => "SecurityLocked",
+		() => 140,
+		() => "Найдена странная коробка",
+		() => 12.5,
+		() => "[scale=0.4][color=yellow]Задание[/color][/scale]\n\nОткрыть [color=red]дверь[/color]\n",
 		() => "Hidden",
 		() => "Detected",
 		() => "Scary",
+		() => "letsgo",
 		() => "Trap1",
+		() => "[scale=0.4][color=yellow]Задание[/color][/scale]\n\nСледовать за [color=rgb(255,0,50)]инструктором[/color]\n",
 		() => "Trap2",
 		() => "Entrance",
+		() => "door",
 		() => "Breaking",
-		() => "First",
 		() => 7,
 		() => "Equip",
-		() => 20,
+		() => "check",
 		() => "Throw",
 		() => 200,
 		p => {
@@ -3129,17 +3034,20 @@ self.C3_ExpressionFuncs = [
 		() => 8.5,
 		() => "Doorbreak",
 		() => "Splinters",
-		() => "Second",
-		() => "00Я нашёл еду",
-		() => "01Хорошо. Проверь третий склад",
+		() => "gun",
+		() => "[scale=0.4][color=yellow]Задание[/color][/scale]\n\nИсследовать [color=yellow]второй[/color] склад\n",
+		() => "Я нашёл еду",
+		() => "Хорошо. Проверь третий склад",
+		() => "[scale=0.4][color=yellow]Задание[/color][/scale]\n\nИсследовать [color=red]третий[/color] склад\n",
 		() => "Minesound",
 		() => "Fakesteaps",
-		() => "01Ищи ключ",
-		() => "01Должен быть поблизости",
+		() => "Ищи ключ",
+		() => "[scale=0.4][color=yellow]Задание[/color][/scale]\n\nИскать ключ\n",
+		() => "Должен быть поблизости",
 		() => "Surprise",
 		p => {
 			const f0 = p._GetNode(0).GetBoundMethod();
-			return () => f0(1, 10);
+			return () => f0(2, 7);
 		},
 		() => "FallenWall",
 		() => "Fakewall",
@@ -3152,20 +3060,26 @@ self.C3_ExpressionFuncs = [
 			return () => (n0.ExpObject() + 32);
 		},
 		() => "Sabertooth",
-		() => 14,
 		() => "Sabretooth",
 		() => 300,
+		() => "[scale=0.4][color=yellow]Задание[/color][/scale]\n\n[scale=0.35][color=red]Бежать к капканам[/color][/scale]\n",
 		() => "Chase",
 		() => "Roar",
-		() => "00Тут здоровый оборотень!",
-		() => "01Выманивай на капкан!",
-		() => "01Быстро!",
+		() => "Тут здоровый оборотень!",
+		() => "Выманивай на капкан!",
+		() => "Быстро",
 		() => "Sabretooth Trapped",
 		() => 128,
+		() => "[scale=0.4][color=yellow]Задание[/color][/scale]\n\nРадоваться спасению\n",
 		() => "Muzzle",
 		() => "Bullet",
 		() => 2000,
-		() => 16,
+		p => {
+			const f0 = p._GetNode(0).GetBoundMethod();
+			const f1 = p._GetNode(1).GetBoundMethod();
+			const v2 = p._GetNode(2).GetVar();
+			return () => (f0() + ((((f1()) === ("Instruction") ? 1 : 0)) ? (and("-", v2.GetValue())) : ("")));
+		},
 		() => 60,
 		() => "FSteaps",
 		() => "Level3",
@@ -3173,19 +3087,18 @@ self.C3_ExpressionFuncs = [
 			const f0 = p._GetNode(0).GetBoundMethod();
 			return () => f0("Front");
 		},
-		() => "DoubleLocked",
-		() => "Double",
+		() => "[scale=0.4][color=yellow]Задание[/color][/scale]\n\nИсследовать дом\n",
 		() => "Clean",
-		() => "02Прогони всех котов",
+		() => "Прогони всех котов",
+		() => "Sangashu",
 		() => "Darkness",
 		() => "Other",
 		p => {
 			const f0 = p._GetNode(0).GetBoundMethod();
 			return () => f0("Cuneiform");
 		},
-		() => "-1Найдена старинная клинопись",
+		() => "Найдена старинная клинопись",
 		() => 150,
-		() => "Sangashu",
 		p => {
 			const f0 = p._GetNode(0).GetBoundMethod();
 			return () => f0("Book");
@@ -3195,15 +3108,11 @@ self.C3_ExpressionFuncs = [
 		() => "Shift",
 		p => {
 			const n0 = p._GetNode(0);
+			return () => (n0.ExpInstVar() - 1);
+		},
+		p => {
+			const n0 = p._GetNode(0);
 			return () => (n0.ExpInstVar() - 3);
-		},
-		p => {
-			const n0 = p._GetNode(0);
-			return () => (n0.ExpInstVar() + 1);
-		},
-		p => {
-			const n0 = p._GetNode(0);
-			return () => (n0.ExpInstVar() - 5);
 		},
 		() => "Walls",
 		p => {
@@ -3212,15 +3121,18 @@ self.C3_ExpressionFuncs = [
 			return () => (n0.ExpObject() + (32 * f1("Walls")));
 		},
 		() => 180,
+		() => "Level Music",
 		p => {
 			const f0 = p._GetNode(0).GetBoundMethod();
 			const f1 = p._GetNode(1).GetBoundMethod();
 			return () => f0(f1(), "Level");
 		},
+		() => "End Main",
+		() => "TEST",
 		() => "Test",
 		() => "96",
 		() => "128",
-		() => "Storyteller",
+		() => "Q-Predator",
 		() => "Start List",
 		p => {
 			const f0 = p._GetNode(0).GetBoundMethod();
@@ -3237,10 +3149,6 @@ self.C3_ExpressionFuncs = [
 			return () => (n0.ExpObject() + (n1.ExpObject() * 0.5));
 		},
 		() => "Level_Description",
-		p => {
-			const n0 = p._GetNode(0);
-			return () => (n0.ExpObject() * 0.8);
-		},
 		p => {
 			const n0 = p._GetNode(0);
 			return () => (n0.ExpObject() * 0.1);
@@ -3282,10 +3190,7 @@ self.C3_ExpressionFuncs = [
 			return () => f0(f1(), v2.GetValue());
 		},
 		() => "Reseting Data",
-		p => {
-			const f0 = p._GetNode(0).GetBoundMethod();
-			return () => and("Repository Level", f0("Level"));
-		},
+		() => "Repository Instruction",
 		p => {
 			const f0 = p._GetNode(0).GetBoundMethod();
 			return () => and("Level", f0("Level"));
@@ -3310,7 +3215,7 @@ self.C3_ExpressionFuncs = [
 		() => "L_T2",
 		() => "Склады",
 		() => "L_D2",
-		() => "Вы со своим инструктором направитесь к городским складам, чтобы забрать оставшиеся материалы. Возможно, вам придётся прогнать пару монстров оттуда",
+		() => "Вы со своим инструктором направитесь к городским складам, чтобы забрать оставшиеся материалы. Возможно, вам придётся прогнать несколько монстров оттуда",
 		() => "L_T3",
 		() => "Жилой дом",
 		() => "L_D3",
@@ -3349,6 +3254,12 @@ self.C3_ExpressionFuncs = [
 			const n1 = p._GetNode(1);
 			const n2 = p._GetNode(2);
 			return () => n0.ExpObject((((((n1.ExpInstVar()) === ("Title") ? 1 : 0)) ? ("L_T") : ("L_D")) + n2.ExpInstVar()));
+		},
+		p => {
+			const n0 = p._GetNode(0);
+			const f1 = p._GetNode(1).GetBoundMethod();
+			const n2 = p._GetNode(2);
+			return () => ((((n0.ExpObject()) === ("Instruction") ? 1 : 0)) ? (f1(255, 0, 50)) : (n2.ExpObject()));
 		},
 		p => {
 			const n0 = p._GetNode(0);
@@ -3451,11 +3362,6 @@ self.C3_ExpressionFuncs = [
 		p => {
 			const v0 = p._GetNode(0).GetVar();
 			const v1 = p._GetNode(1).GetVar();
-			return () => ((((v0.GetValue()) === ("Start") ? 1 : 0)) ? (1) : (((((v1.GetValue()) === ("Cuneiform") ? 1 : 0)) ? (0.8) : (1))));
-		},
-		p => {
-			const v0 = p._GetNode(0).GetVar();
-			const v1 = p._GetNode(1).GetVar();
 			return () => ((((v0.GetValue()) === ("Start") ? 1 : 0)) ? ("Cutscene") : (((((v1.GetValue()) === ("Cuneiform") ? 1 : 0)) ? ("Cuneiform") : ("Cutscene"))));
 		},
 		p => {
@@ -3466,10 +3372,9 @@ self.C3_ExpressionFuncs = [
 		() => "Cutscene Scaler",
 		() => "Cutscene Storyteller",
 		() => "Cutscene",
-		() => "TalkEnkidu",
 		p => {
 			const n0 = p._GetNode(0);
-			return () => ((((n0.ExpObject()) !== (3) ? 1 : 0)) ? ("TalkIshtar") : ("TalkAnu"));
+			return () => ((((n0.ExpObject()) !== (3) ? 1 : 0)) ? ("TalkMind") : ("TalkAnu"));
 		},
 		p => {
 			const f0 = p._GetNode(0).GetBoundMethod();
@@ -3595,8 +3500,12 @@ self.C3_ExpressionFuncs = [
 			const n6 = p._GetNode(6);
 			const n7 = p._GetNode(7);
 			const n8 = p._GetNode(8);
-			return () => ((((n0.ExpObject()) === (0) ? 1 : 0)) ? ("Но в одну из ночей, когда луна Нианны висела низко над Лигром, сон нисшел на избранного...") : (((((n1.ExpObject()) === (1) ? 1 : 0)) ? ("Сам [color=#ff1900]Бог Небесный[/color] предстал перед ним в сиянии семи звёзд Игигов...") : (((((n2.ExpObject()) === (2) ? 1 : 0)) ? ("[color=#ff1900]\"Подними знамёна Уруша! Собери копьеносцев своих и веди их к закатным землям - там обретёшь победу вечную!\"[/color]") : (((((n3.ExpObject()) === (3) ? 1 : 0)) ? ("Царь Ашамера, помазаник небес, не смел ослушаться. Поднял он жезл лазуритовый и повёл народы на покорение четырёх сторон света...") : (((((n4.ExpObject()) === (4) ? 1 : 0)) ? ("Как воды потопа сокрушали стены, так войско его низвергало царства. Колесницы его затмевали солнце, а враги бежали, словно шакалы перед львом...") : (((((n5.ExpObject()) === (5) ? 1 : 0)) ? ("Пал последний оплот сопротивления. И воссияла над миром [color=#ff1900]Великая Держава Ашамера[/color] - от восхода до заката, от Верхнего моря до Нижнего...") : (((((n6.ExpObject()) === (6) ? 1 : 0)) ? ("Наступил Золотой Век Ашамеров. Никто не смел поднять оружие против помазанника божьего. Мир покоился под сенью крыльев Ламассу...") : (((((n7.ExpObject()) === (7) ? 1 : 0)) ? ("В благодарность, в каждом граде воздвигли зиккураты, где днём и ночью курился фимиам во славу Небесного Отца...") : (((((n8.ExpObject()) === (8) ? 1 : 0)) ? ("Цари, наследующие трон, свято хранили заветы. И длилось тысячелетие благословенное - эпоха, когда боги ходили среди людей...") : ("Хряк"))))))))))))))))));
-		}
+			return () => ((((n0.ExpObject()) === (0) ? 1 : 0)) ? ("Но в одну из ночей, когда серебряная луна висела низко над Лигром, сон нисшел на избранного...") : (((((n1.ExpObject()) === (1) ? 1 : 0)) ? ("Сам [color=#ff1900]Бог Небесный[/color] предстал перед ним в сиянии семи звёзд кристальных...") : (((((n2.ExpObject()) === (2) ? 1 : 0)) ? ("[color=#ff1900]\"Подними знамёна Уруша! Собери копьеносцев своих и веди их к закатным землям - там обретёшь победу вечную!\"[/color]") : (((((n3.ExpObject()) === (3) ? 1 : 0)) ? ("Царь Ашамера, помазаник небес, не смел ослушаться. Поднял он жезл лазуритовый и повёл народы на покорение четырёх сторон света...") : (((((n4.ExpObject()) === (4) ? 1 : 0)) ? ("Как воды потопа сокрушали стены, так войско его низвергало царства. Колесницы его затмевали солнце, а враги бежали, словно шакалы перед львом...") : (((((n5.ExpObject()) === (5) ? 1 : 0)) ? ("Пал последний оплот сопротивления. И воссияла над миром [color=#ff1900]Великое Царство Кидинну[/color] - от восхода до заката, от Верхнего моря до Нижнего...") : (((((n6.ExpObject()) === (6) ? 1 : 0)) ? ("Наступил Золотой Век Ашамеров. Никто не смел поднять оружие против помазанника божьего. Мир покоился под сенью крыльев небесных ангелов...") : (((((n7.ExpObject()) === (7) ? 1 : 0)) ? ("В благодарность, в каждом граде воздвигли зиккураты, где днём и ночью курился фимиам во славу Небесного Отца...") : (((((n8.ExpObject()) === (8) ? 1 : 0)) ? ("Цари, наследующие трон, свято хранили заветы. И началось тысячелетие благословенное - эпоха, когда боги ходили среди людей...") : ("Хряк"))))))))))))))))));
+		},
+		() => "Config",
+		() => "config-out",
+		() => "Chars Array",
+		() => "Chars"
 ];
 
 
