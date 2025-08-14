@@ -1618,7 +1618,6 @@ self.C3_ExpressionFuncs = [
 		() => "Unlock",
 		() => "Mysteries",
 		() => "MenuMusic",
-		() => "HUD",
 		p => {
 			const f0 = p._GetNode(0).GetBoundMethod();
 			return () => ("Версия: " + f0());
@@ -1715,24 +1714,37 @@ self.C3_ExpressionFuncs = [
 			const v6 = p._GetNode(6).GetVar();
 			return () => ((((f0()) !== ("Instruction") ? 1 : 0)) ? (f1(f2(f3(), (f4(f5()) - 5)))) : (v6.GetValue()));
 		},
-		p => {
-			const f0 = p._GetNode(0).GetBoundMethod();
-			const v1 = p._GetNode(1).GetVar();
-			return () => ((((f0()) === ("Instruction") ? 1 : 0)) ? ("Repository Instruction") : (and("Repository Level", v1.GetValue())));
-		},
-		p => {
-			const f0 = p._GetNode(0).GetBoundMethod();
-			const v1 = p._GetNode(1).GetVar();
-			return () => ((((f0()) === ("Instruction") ? 1 : 0)) ? ("Level Instruction") : (and("Level", v1.GetValue())));
-		},
 		() => 3,
 		() => "Slot",
+		() => "HUD",
 		() => "Player",
 		() => "UI",
 		() => "Quadrat",
+		p => {
+			const f0 = p._GetNode(0).GetBoundMethod();
+			return () => f0("HUD");
+		},
+		p => {
+			const f0 = p._GetNode(0).GetBoundMethod();
+			const n1 = p._GetNode(1);
+			return () => (f0("HUD") + (n1.ExpObject() * 0.6));
+		},
 		() => -100,
 		() => "None",
+		p => {
+			const f0 = p._GetNode(0).GetBoundMethod();
+			return () => (f0() * 0.9);
+		},
+		p => {
+			const n0 = p._GetNode(0);
+			return () => (n0.ExpObject() * 1);
+		},
 		() => "Pause",
+		p => {
+			const f0 = p._GetNode(0).GetBoundMethod();
+			const n1 = p._GetNode(1);
+			return () => ((f0() * 0.9) - (n1.ExpObject() * 1.4));
+		},
 		p => {
 			const f0 = p._GetNode(0).GetBoundMethod();
 			return () => (f0() * 0.89);
@@ -1742,25 +1754,83 @@ self.C3_ExpressionFuncs = [
 			return () => (n0.ExpObject() * 2);
 		},
 		() => "Dia",
-		() => "Dialog",
-		() => "Dec",
-		() => "Quest",
-		() => "Transmitter",
-		() => "Mind",
-		() => "Right",
-		() => "Left",
 		p => {
 			const f0 = p._GetNode(0).GetBoundMethod();
-			return () => f0("Quadrat");
+			return () => (f0() * 0.8);
 		},
 		p => {
 			const f0 = p._GetNode(0).GetBoundMethod();
-			return () => f0("HUD");
+			return () => (f0() * 0.25);
 		},
 		p => {
 			const f0 = p._GetNode(0).GetBoundMethod();
 			const n1 = p._GetNode(1);
-			return () => (f0("HUD") + (n1.ExpObject() * 0.6));
+			return () => (f0("HUD") - (n1.ExpObject() * 0.5));
+		},
+		() => "Right",
+		p => {
+			const n0 = p._GetNode(0);
+			const n1 = p._GetNode(1);
+			return () => (n0.ExpObject() + (n1.ExpObject() * 0.75));
+		},
+		() => "Left",
+		() => "Dialog",
+		p => {
+			const n0 = p._GetNode(0);
+			return () => (n0.ExpObject() * 0.725);
+		},
+		p => {
+			const n0 = p._GetNode(0);
+			return () => (n0.ExpObject() - 2);
+		},
+		() => "Dec",
+		p => {
+			const f0 = p._GetNode(0).GetBoundMethod();
+			return () => (f0() * 0.5);
+		},
+		p => {
+			const f0 = p._GetNode(0).GetBoundMethod();
+			const f1 = p._GetNode(1).GetBoundMethod();
+			return () => (f0("HUD") - (f1() * 0.5));
+		},
+		p => {
+			const n0 = p._GetNode(0);
+			return () => (n0.ExpObject() * 0.9);
+		},
+		p => {
+			const n0 = p._GetNode(0);
+			return () => (n0.ExpObject() * 0.15);
+		},
+		() => "Quest",
+		p => {
+			const n0 = p._GetNode(0);
+			const n1 = p._GetNode(1);
+			return () => (n0.ExpObject() + (n1.ExpObject() / 2));
+		},
+		p => {
+			const n0 = p._GetNode(0);
+			const n1 = p._GetNode(1);
+			return () => (n0.ExpObject() + (n1.ExpObject() * 0.25));
+		},
+		p => {
+			const n0 = p._GetNode(0);
+			return () => (n0.ExpObject() + 16);
+		},
+		p => {
+			const n0 = p._GetNode(0);
+			return () => (n0.ExpObject() + 184);
+		},
+		() => "Transmitter",
+		() => 240,
+		p => {
+			const n0 = p._GetNode(0);
+			const n1 = p._GetNode(1);
+			return () => (n0.ExpObject() - (n1.ExpObject() / 2));
+		},
+		() => "Mind",
+		p => {
+			const f0 = p._GetNode(0).GetBoundMethod();
+			return () => f0("Quadrat");
 		},
 		p => {
 			const f0 = p._GetNode(0).GetBoundMethod();
@@ -1777,19 +1847,12 @@ self.C3_ExpressionFuncs = [
 			const f0 = p._GetNode(0).GetBoundMethod();
 			return () => f0(0, 0, 0);
 		},
+		() => "Swinging",
 		() => "start",
 		p => {
 			const f0 = p._GetNode(0).GetBoundMethod();
-			return () => (f0() * 0.9);
-		},
-		p => {
-			const n0 = p._GetNode(0);
-			return () => (n0.ExpObject() * 1);
-		},
-		p => {
-			const f0 = p._GetNode(0).GetBoundMethod();
-			const n1 = p._GetNode(1);
-			return () => ((f0() * 0.9) - (n1.ExpObject() * 1.4));
+			const v1 = p._GetNode(1).GetVar();
+			return () => ((((f0()) === ("Instruction") ? 1 : 0)) ? ("Level Instruction") : (and("Level", v1.GetValue())));
 		},
 		() => "Objects",
 		() => "Empty",
@@ -1824,71 +1887,9 @@ self.C3_ExpressionFuncs = [
 			return () => and("Quantity", n0.ExpInstVar());
 		},
 		p => {
-			const f0 = p._GetNode(0).GetBoundMethod();
-			return () => (f0() * 0.8);
-		},
-		p => {
-			const f0 = p._GetNode(0).GetBoundMethod();
-			return () => (f0() * 0.25);
-		},
-		p => {
-			const f0 = p._GetNode(0).GetBoundMethod();
-			const n1 = p._GetNode(1);
-			return () => (f0("HUD") - (n1.ExpObject() * 0.5));
-		},
-		p => {
-			const n0 = p._GetNode(0);
-			return () => (n0.ExpObject() * 0.725);
-		},
-		p => {
-			const n0 = p._GetNode(0);
-			return () => (n0.ExpObject() - 2);
-		},
-		p => {
 			const n0 = p._GetNode(0);
 			const n1 = p._GetNode(1);
-			return () => (n0.ExpObject() + (n1.ExpObject() * 0.75));
-		},
-		p => {
-			const f0 = p._GetNode(0).GetBoundMethod();
-			return () => (f0() * 0.5);
-		},
-		p => {
-			const f0 = p._GetNode(0).GetBoundMethod();
-			const f1 = p._GetNode(1).GetBoundMethod();
-			return () => (f0("HUD") - (f1() * 0.5));
-		},
-		p => {
-			const n0 = p._GetNode(0);
-			return () => (n0.ExpObject() * 0.9);
-		},
-		p => {
-			const n0 = p._GetNode(0);
-			return () => (n0.ExpObject() * 0.15);
-		},
-		p => {
-			const n0 = p._GetNode(0);
-			const n1 = p._GetNode(1);
-			return () => (n0.ExpObject() + (n1.ExpObject() / 2));
-		},
-		p => {
-			const n0 = p._GetNode(0);
-			const n1 = p._GetNode(1);
-			return () => (n0.ExpObject() + (n1.ExpObject() * 0.25));
-		},
-		p => {
-			const n0 = p._GetNode(0);
-			return () => (n0.ExpObject() + 184);
-		},
-		p => {
-			const n0 = p._GetNode(0);
-			return () => (n0.ExpObject() + 16);
-		},
-		() => 240,
-		p => {
-			const n0 = p._GetNode(0);
-			const n1 = p._GetNode(1);
-			return () => (n0.ExpObject() - (n1.ExpObject() / 2));
+			return () => n0.ExpObject(n1.ExpObject());
 		},
 		() => 0.4,
 		p => {
@@ -1900,19 +1901,6 @@ self.C3_ExpressionFuncs = [
 			const n0 = p._GetNode(0);
 			const n1 = p._GetNode(1);
 			return () => ((n0.ExpObject() * 2) + n1.ExpObject());
-		},
-		p => {
-			const n0 = p._GetNode(0);
-			const n1 = p._GetNode(1);
-			return () => n0.ExpObject(n1.ExpObject());
-		},
-		p => {
-			const n0 = p._GetNode(0);
-			return () => (n0.ExpObject() - 6);
-		},
-		p => {
-			const f0 = p._GetNode(0).GetBoundMethod();
-			return () => f0(140, 40, 40);
 		},
 		() => "Storyteller",
 		() => "Functions",
@@ -2024,12 +2012,37 @@ self.C3_ExpressionFuncs = [
 		() => 0.25,
 		() => "Out",
 		() => "Bar Trapping",
+		() => "Init",
+		p => {
+			const n0 = p._GetNode(0);
+			return () => (n0.ExpObject() - 6);
+		},
+		p => {
+			const f0 = p._GetNode(0).GetBoundMethod();
+			return () => f0(140, 40, 40);
+		},
+		p => {
+			const f0 = p._GetNode(0).GetBoundMethod();
+			return () => f0(100, 0, 0);
+		},
 		p => {
 			const n0 = p._GetNode(0);
 			const n1 = p._GetNode(1);
 			const n2 = p._GetNode(2);
 			return () => (C3.clamp((n0.ExpBehavior("Trapping") / n1.ExpBehavior("Trapping")), 0, 1) * n2.ExpObject());
 		},
+		() => "closed",
+		() => "Open",
+		() => "opened",
+		() => "Close",
+		() => "opening",
+		() => "closing",
+		() => "long-open",
+		() => "quest-text-open",
+		() => "quest-picture-open",
+		() => "long-close",
+		() => "quest-text-close",
+		() => "quest-picture-close",
 		() => "Game",
 		() => "Inventory",
 		p => {
@@ -2111,14 +2124,6 @@ self.C3_ExpressionFuncs = [
 		() => "Key",
 		() => "Keys",
 		() => "Items",
-		() => "Item Using",
-		p => {
-			const n0 = p._GetNode(0);
-			const n1 = p._GetNode(1);
-			const n2 = p._GetNode(2);
-			return () => n0.ExpObject(n1.ExpObject(n2.ExpObject()));
-		},
-		() => "Trap",
 		() => "Gun",
 		() => "Gun Init",
 		p => {
@@ -2207,6 +2212,61 @@ self.C3_ExpressionFuncs = [
 		p => {
 			const n0 = p._GetNode(0);
 			return () => (n0.ExpBehavior() * 0.75);
+		},
+		() => "Coldweapon",
+		() => "Coldweapon Init",
+		p => {
+			const f0 = p._GetNode(0).GetBoundMethod();
+			return () => f0("Sledgehammer");
+		},
+		() => "Sledgehammer",
+		() => "Coldweapon Visibility",
+		() => "Coldweapon Aim",
+		() => "swing",
+		p => {
+			const f0 = p._GetNode(0).GetBoundMethod();
+			const n1 = p._GetNode(1);
+			const n2 = p._GetNode(2);
+			const n3 = p._GetNode(3);
+			const f4 = p._GetNode(4).GetBoundMethod();
+			const f5 = p._GetNode(5).GetBoundMethod();
+			const n6 = p._GetNode(6);
+			return () => f0(n1.ExpObject(), (C3.toDegrees(C3.angleTo(n2.ExpObject(), n3.ExpObject(), f4(), f5())) + (45 * ((((n6.ExpInstVar()) === (1) ? 1 : 0)) ? (1) : ((-1))))), 0.25);
+		},
+		p => {
+			const n0 = p._GetNode(0);
+			const n1 = p._GetNode(1);
+			const f2 = p._GetNode(2).GetBoundMethod();
+			const f3 = p._GetNode(3).GetBoundMethod();
+			return () => C3.toDegrees(C3.angleTo(n0.ExpObject(), n1.ExpObject(), f2(), f3()));
+		},
+		() => -90,
+		() => "SledgehammerR",
+		() => "Coldweapon Swinging",
+		p => {
+			const n0 = p._GetNode(0);
+			const f1 = p._GetNode(1).GetBoundMethod();
+			return () => C3.clamp((n0.ExpInstVar() + (70 * f1())), 0, 100);
+		},
+		p => {
+			const n0 = p._GetNode(0);
+			return () => ("swing" + ((((n0.ExpInstVar()) === (0) ? 1 : 0)) ? ("") : ("-reverse")));
+		},
+		p => {
+			const n0 = p._GetNode(0);
+			const n1 = p._GetNode(1);
+			return () => (C3.clamp((n0.ExpInstVar() / 100), 0, 1) * n1.ExpObject());
+		},
+		p => {
+			const n0 = p._GetNode(0);
+			return () => (n0.ExpInstVar() * 0.3);
+		},
+		() => "Trap",
+		p => {
+			const n0 = p._GetNode(0);
+			const n1 = p._GetNode(1);
+			const n2 = p._GetNode(2);
+			return () => n0.ExpObject(n1.ExpObject(n2.ExpObject()));
 		},
 		() => "TrapPlaced",
 		() => 5,
@@ -2315,14 +2375,6 @@ self.C3_ExpressionFuncs = [
 			return () => f0(255, 0, 0);
 		},
 		() => "Eyes",
-		p => {
-			const n0 = p._GetNode(0);
-			const n1 = p._GetNode(1);
-			const f2 = p._GetNode(2).GetBoundMethod();
-			const f3 = p._GetNode(3).GetBoundMethod();
-			return () => C3.toDegrees(C3.angleTo(n0.ExpObject(), n1.ExpObject(), f2(), f3()));
-		},
-		() => -90,
 		() => "Enemy",
 		() => "Init Enemy",
 		p => {
@@ -2517,6 +2569,8 @@ self.C3_ExpressionFuncs = [
 		},
 		() => "NPC Visibility",
 		() => "Door",
+		() => "Locked",
+		() => "DoubleLocked",
 		() => "Security",
 		() => "SecurityLocked",
 		p => {
@@ -2534,12 +2588,10 @@ self.C3_ExpressionFuncs = [
 			const n0 = p._GetNode(0);
 			return () => and("SecurityDoor", n0.ExpObject());
 		},
-		() => "Locked",
 		() => 15,
 		() => 13,
 		() => 14,
 		() => "Double",
-		() => "DoubleLocked",
 		() => 16,
 		p => {
 			const n0 = p._GetNode(0);
@@ -2561,7 +2613,18 @@ self.C3_ExpressionFuncs = [
 		},
 		() => "Objects Visibility",
 		() => "Chests",
+		p => {
+			const f0 = p._GetNode(0).GetBoundMethod();
+			const n1 = p._GetNode(1);
+			return () => f0(n1.ExpObject(), "Opened");
+		},
 		() => "F",
+		() => "LockedChest",
+		p => {
+			const n0 = p._GetNode(0);
+			return () => ("Opened" + n0.ExpObject());
+		},
+		() => "Пусто",
 		p => {
 			const f0 = p._GetNode(0).GetBoundMethod();
 			const n1 = p._GetNode(1);
@@ -2569,20 +2632,11 @@ self.C3_ExpressionFuncs = [
 		},
 		() => "Opened",
 		() => 96,
-		() => "LockedChest",
-		() => "OpenedChest",
-		p => {
-			const n0 = p._GetNode(0);
-			return () => ("Opened" + n0.ExpObject());
-		},
-		() => "Пусто",
 		() => "Empty Chests",
 		() => "Chest",
 		() => "Roof",
 		() => "Talk",
 		() => "Start Talking",
-		() => "opened",
-		() => "Close",
 		p => {
 			const n0 = p._GetNode(0);
 			const n1 = p._GetNode(1);
@@ -2830,16 +2884,6 @@ self.C3_ExpressionFuncs = [
 			const v1 = p._GetNode(1).GetVar();
 			return () => (f0(v1.GetValue()) * 0.05);
 		},
-		() => "closed",
-		() => "Open",
-		() => "opening",
-		() => "closing",
-		() => "long-open",
-		() => "quest-text-open",
-		() => "quest-picture-open",
-		() => "long-close",
-		() => "quest-text-close",
-		() => "quest-picture-close",
 		() => "Levels",
 		() => "Start Checkpoint",
 		() => "Level Instruction",
@@ -2894,6 +2938,7 @@ self.C3_ExpressionFuncs = [
 		() => "Instructor",
 		() => "[scale=0.4][color=yellow]Задание[/color][/scale]\n\nПоговорить с инструктором\n",
 		() => 4.5,
+		() => 512,
 		() => "Third",
 		p => {
 			const f0 = p._GetNode(0).GetBoundMethod();
@@ -2950,7 +2995,7 @@ self.C3_ExpressionFuncs = [
 		() => "Статус?",
 		() => "Да тут стена упала",
 		() => "Посреди пути. Идеально",
-		() => "Иду за инструсентом",
+		() => "Иду за инструментом",
 		() => "Spawn",
 		() => "Verewolf",
 		() => "[scale=0.4][color=yellow]Задание[/color][/scale]\n\n[scale=0.5][color=red]Беги[/color][/scale]\n",
@@ -2970,6 +3015,8 @@ self.C3_ExpressionFuncs = [
 		() => "Win",
 		() => "Level1",
 		() => 6,
+		() => 20,
+		() => "wait",
 		() => "[scale=0.4][color=yellow]Задание[/color][/scale]\n\nПоймай несколько оборотней\n",
 		() => "Найден ключ",
 		() => "Нужен ключ",
@@ -3121,6 +3168,7 @@ self.C3_ExpressionFuncs = [
 			return () => (n0.ExpObject() + (32 * f1("Walls")));
 		},
 		() => 180,
+		() => "Level4",
 		() => "Level Music",
 		p => {
 			const f0 = p._GetNode(0).GetBoundMethod();
@@ -3274,13 +3322,6 @@ self.C3_ExpressionFuncs = [
 		() => "4",
 		p => {
 			const n0 = p._GetNode(0);
-			const n1 = p._GetNode(1);
-			const n2 = p._GetNode(2);
-			const n3 = p._GetNode(3);
-			return () => ((((n0.ExpInstVar()) === (">") ? 1 : 0)) ? ("Cutscene") : (((((n1.ExpInstVar()) === ("*") ? 1 : 0)) ? ("Instruction") : (("Level" + ((((n2.ExpInstVar()) === ("?") ? 1 : 0)) ? ("0") : (n3.ExpInstVar())))))));
-		},
-		p => {
-			const n0 = p._GetNode(0);
 			return () => C3.lerp(n0.ExpObject(), 128, 0.25);
 		},
 		() => "Panning and Zoom",
@@ -3358,7 +3399,7 @@ self.C3_ExpressionFuncs = [
 		() => "List",
 		() => "Cutscenes",
 		() => "Cutscene Start",
-		() => "CutsceneMusic",
+		() => "Cutscene",
 		p => {
 			const v0 = p._GetNode(0).GetVar();
 			const v1 = p._GetNode(1).GetVar();
@@ -3371,7 +3412,6 @@ self.C3_ExpressionFuncs = [
 		},
 		() => "Cutscene Scaler",
 		() => "Cutscene Storyteller",
-		() => "Cutscene",
 		p => {
 			const n0 = p._GetNode(0);
 			return () => ((((n0.ExpObject()) !== (3) ? 1 : 0)) ? ("TalkMind") : ("TalkAnu"));
@@ -3478,8 +3518,8 @@ self.C3_ExpressionFuncs = [
 		() => "Земные твари превращались в кошмары, их лапы и клыки окрасили улицы в багрянец ужаса",
 		() => "Мы рванулись прочь, отчаянно ища спасения... и наткнулись на каменную насмешку",
 		() => "Правительство спешно возвело стены – пятиметровые громады из бетона и равнодушия",
-		() => "Не для защиты, нет",
-		() => "Чтобы запереть нас здесь, один на один с этим адом. Бросить на растерзание",
+		() => "Не для нашей защиты, нет",
+		() => "А для защиты внешнего мира от этого ада...",
 		() => "Вот тогда-то и появились они – [color=#2923C8]\"Монстроловни\".[/color] Рожденные в отчаянии и с одной безумной целью: отбить наш город",
 		() => "Так и началась... моя история",
 		() => 1.1,
@@ -3503,9 +3543,22 @@ self.C3_ExpressionFuncs = [
 			return () => ((((n0.ExpObject()) === (0) ? 1 : 0)) ? ("Но в одну из ночей, когда серебряная луна висела низко над Лигром, сон нисшел на избранного...") : (((((n1.ExpObject()) === (1) ? 1 : 0)) ? ("Сам [color=#ff1900]Бог Небесный[/color] предстал перед ним в сиянии семи звёзд кристальных...") : (((((n2.ExpObject()) === (2) ? 1 : 0)) ? ("[color=#ff1900]\"Подними знамёна Уруша! Собери копьеносцев своих и веди их к закатным землям - там обретёшь победу вечную!\"[/color]") : (((((n3.ExpObject()) === (3) ? 1 : 0)) ? ("Царь Ашамера, помазаник небес, не смел ослушаться. Поднял он жезл лазуритовый и повёл народы на покорение четырёх сторон света...") : (((((n4.ExpObject()) === (4) ? 1 : 0)) ? ("Как воды потопа сокрушали стены, так войско его низвергало царства. Колесницы его затмевали солнце, а враги бежали, словно шакалы перед львом...") : (((((n5.ExpObject()) === (5) ? 1 : 0)) ? ("Пал последний оплот сопротивления. И воссияла над миром [color=#ff1900]Великое Царство Кидинну[/color] - от восхода до заката, от Верхнего моря до Нижнего...") : (((((n6.ExpObject()) === (6) ? 1 : 0)) ? ("Наступил Золотой Век Ашамеров. Никто не смел поднять оружие против помазанника божьего. Мир покоился под сенью крыльев небесных ангелов...") : (((((n7.ExpObject()) === (7) ? 1 : 0)) ? ("В благодарность, в каждом граде воздвигли зиккураты, где днём и ночью курился фимиам во славу Небесного Отца...") : (((((n8.ExpObject()) === (8) ? 1 : 0)) ? ("Цари, наследующие трон, свято хранили заветы. И началось тысячелетие благословенное - эпоха, когда боги ходили среди людей...") : ("Хряк"))))))))))))))))));
 		},
 		() => "Config",
+		() => "CONFIG",
 		() => "config-out",
-		() => "Chars Array",
-		() => "Chars"
+		() => "AJAX",
+		() => "Chars",
+		p => {
+			const n0 = p._GetNode(0);
+			const n1 = p._GetNode(1);
+			const n2 = p._GetNode(2);
+			const v3 = p._GetNode(3).GetVar();
+			return () => n0.ExpObject(n1.ExpObject(n2.ExpObject()), v3.GetValue());
+		},
+		() => "Target",
+		p => {
+			const v0 = p._GetNode(0).GetVar();
+			return () => and("Level", v0.GetValue());
+		}
 ];
 
 
